@@ -1,0 +1,16 @@
+TRACE — ZEICHENSTUDIO
+
+Diese ZIP-Datei enthält die Web-App.
+
+WICHTIG ZUR KAMERA:
+Die Kamera funktioniert in iOS/Safari aus Sicherheitsgründen nur in einem sicheren Kontext (normalerweise HTTPS oder localhost). Wenn index.html direkt aus der Dateien-App geöffnet wird, kann die Kamera blockiert sein. Das ist eine Browser-Sicherheitsregel, kein WLAN-Fehler.
+
+So verwendest du die App:
+1. ZIP entpacken.
+2. App auf einem HTTPS-Webhost bereitstellen und index.html in Safari öffnen.
+3. Einführung durchgehen.
+4. Vorlage wählen, Kamera starten und Zugriff erlauben.
+5. Deckkraft, Größe, Drehung und Position einstellen.
+6. Vorlage fixieren und abzeichnen.
+
+Die App ist eine Web-App-Vorlage, keine bereits im App Store veröffentlichte native iOS-App. Sie enthält keine Werbung, Konten, Abos oder In-App-Käufe.

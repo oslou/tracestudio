@@ -1,0 +1,9 @@
+{
+  "name": "TRACE — Zeichenstudio",
+  "short_name": "TRACE",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101114",
+  "theme_color": "#101114",
+  "description": "Neutrales, kostenloses Zeichenstudio zum Abpausen eigener Bilder."
+}
