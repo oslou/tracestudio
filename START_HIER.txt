@@ -10,6 +10,7 @@ So verwendest du die App:
 2. App auf einem HTTPS-Webhost bereitstellen und index.html in Safari öffnen.
 3. Einführung durchgehen.
 4. Vorlage wählen, Kamera starten und Zugriff erlauben.
+   Alternativ kannst du unter „Manga-Beispiele“ ein Porträt, ein Auge oder eine Chibi-Figur laden.
 5. Deckkraft, Größe, Drehung und Position einstellen.
 6. Vorlage fixieren und abzeichnen.
 
