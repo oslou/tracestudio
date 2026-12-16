@@ -16,6 +16,8 @@ button,input{font:inherit}
 button,.filebtn{border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:11px 14px;border-radius:12px;cursor:pointer}
 button:disabled{opacity:.42;cursor:not-allowed}
 button:focus-visible,.filebtn:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+select{width:100%;border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:11px 12px;border-radius:12px;font:inherit}
+select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .top{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--border);background:#14161a}
 .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.13em}
 .mark{width:28px;height:28px;border:1px solid #8794b1;border-radius:9px;display:grid;place-items:center;color:var(--accent);font-size:14px}
@@ -93,6 +95,7 @@ input[type=range]{width:100%;accent-color:#d8e2ff}
   <aside class="side">
    <section class="panel">
     <div class="stepnum">01 / Vorlage</div><h2>Bild vorbereiten</h2>
+    <div class="control"><div class="labelrow"><label for="sampleTemplate">Manga-Beispiele</label></div><select id="sampleTemplate"><option value="">Beispiel auswählen …</option><option value="portrait">Manga-Porträt</option><option value="eye">Ausdrucksstarkes Manga-Auge</option><option value="chibi">Chibi-Figur</option></select></div>
     <div class="grid2"><button id="fit" type="button" disabled>Einpassen</button><button id="reset" type="button">Zurücksetzen</button></div>
     <div class="control"><div class="labelrow"><label for="opacity">Deckkraft</label><output id="opacityOut">62 %</output></div><input id="opacity" type="range" min="5" max="100" value="62"></div>
     <div class="control"><div class="labelrow"><label for="scale">Größe</label><output id="scaleOut">100 %</output></div><input id="scale" type="range" min="25" max="220" value="100"></div>
@@ -126,6 +129,11 @@ const video=$('video'), overlay=$('overlay');
 let stream=null, facing='environment', imageUrl=null, locked=false;
 const sliders=['opacity','scale','rotate','xpos','ypos','bright'];
 function message(text,type=''){const el=$('status');el.textContent=text;el.className='status '+type;}
+const mangaExamples={
+ portrait:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" fill="none" stroke="#18191d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M75 199c-12-79 18-145 105-153 94-8 124 54 108 157l-15 58H89z"/><path d="M104 174c0-63 28-105 76-108 50 0 78 43 78 109v61c0 61-36 107-78 107s-76-46-76-107z" fill="#fff"/><path d="M102 164c18-49 14-99 62-116-4 26-18 40-30 52 35-31 70-41 112-35-16 8-29 12-44 15 34 3 55 17 74 42-22-9-39-12-58-11 24 11 42 30 55 54-22-17-48-26-74-29-34-4-66 7-97 28z" fill="#fff"/><path d="M113 211c15-19 39-22 57-4-14 20-40 23-57 4zm77-4c18-18 42-15 57 4-17 19-43 16-57-4z" fill="#fff"/><ellipse cx="142" cy="210" rx="8" ry="12" fill="#18191d" stroke="none"/><ellipse cx="218" cy="210" rx="8" ry="12" fill="#18191d" stroke="none"/><path d="M126 184l-9-12m27 9-2-14m75 14 2-14m25 17 9-12M180 217l-6 28 12 2m-30 27c15 12 34 12 49 0M97 183l21 8m145-8-21 8M139 348l-5 37m87-37 5 37m-100 0h-34c-19 0-31 12-37 28m171-28h34c19 0 31 12 37 28M119 389c16-15 39-22 61-22s45 7 61 22"/></svg>`,
+ eye:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 250" fill="none" stroke="#18191d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M56 100c54-59 110-77 154-72-38 12-63 29-78 48 73-40 151-33 233 27-66 70-155 91-231 46-28-17-54-33-78-49z" fill="#fff"/><path d="M94 111c40-47 83-61 116-56 34 5 61 26 81 57-43 43-91 59-137 49-24-5-44-22-60-50z" fill="#fff"/><ellipse cx="211" cy="118" rx="34" ry="45" fill="#fff"/><ellipse cx="211" cy="126" rx="18" ry="29" fill="#18191d"/><circle cx="221" cy="105" r="9" fill="#fff" stroke="none"/><circle cx="200" cy="137" r="4" fill="#fff" stroke="none"/><path d="M70 91l-19-20m43 2L83 48m47-1-3-31m42 14 5-24m191 68 20-18m-42 5 12-25m-46 13 3-29M99 171c42 38 86 55 131 51 41-3 81-22 122-59M110 91c54-48 109-65 164-51"/></svg>`,
+ chibi:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400" fill="none" stroke="#18191d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M92 152c-18-46 0-105 66-111 72-7 91 45 70 115l-20 45H109z"/><path d="M104 131c0-47 23-76 56-76s56 29 56 76v39c0 48-25 79-56 79s-56-31-56-79z" fill="#fff"/><path d="M101 129c5-48 30-88 83-83 26 3 43 19 52 44-23-15-44-20-64-18 18 7 31 17 42 31-31-14-61-12-91 4-9 5-16 12-22 22z" fill="#fff"/><path d="M113 151c12-14 28-15 41-2-10 15-29 16-41 2zm46-2c13-13 29-12 41 2-12 14-31 13-41-2z" fill="#fff"/><ellipse cx="135" cy="151" rx="6" ry="9" fill="#18191d" stroke="none"/><ellipse cx="180" cy="151" rx="6" ry="9" fill="#18191d" stroke="none"/><path d="M151 172l-3 10 8 1m-15 13c8 7 17 7 25 0M105 233c-23 5-36 21-40 45l-8 57c-2 15 16 21 24 7l21-39 4 78h110l4-78 21 39c8 14 26 8 24-7l-8-57c-4-24-17-40-40-45-18 17-38 25-61 25s-43-8-61-25z" fill="#fff"/><path d="M111 250c13 11 30 16 49 16s36-5 49-16M124 381l-8 13m80-13 8 13"/></svg>`
+};
 function paint(){
  const vals={opacity:+$('opacity').value,scale:+$('scale').value,rotate:+$('rotate').value,xpos:+$('xpos').value,ypos:+$('ypos').value,bright:+$('bright').value};
  $('opacityOut').textContent=vals.opacity+' %';$('scaleOut').textContent=vals.scale+' %';$('rotateOut').textContent=vals.rotate+'°';
@@ -138,15 +146,27 @@ function setLocked(value){
  locked=value;sliders.forEach(id=>$(id).disabled=locked);
  $('lock').textContent=locked?'Vorlage entsperren':'Vorlage fixieren';
 }
+function loadTemplate(src,statusText,ownedUrl=null){
+ if(imageUrl)URL.revokeObjectURL(imageUrl);
+ imageUrl=ownedUrl;
+ overlay.onload=()=>{overlay.classList.remove('overlay-hidden');$('empty').style.display='none';$('fit').disabled=false;$('lock').disabled=false;setLocked(false);message(statusText,'good');paint();};
+ overlay.onerror=()=>message('Die Vorlage konnte nicht geladen werden. Bitte wähle ein anderes Bild.','warn');
+ overlay.src=src;
+}
 sliders.forEach(id=>$(id).addEventListener('input',paint));
 $('imageFile').addEventListener('change',e=>{
  const file=e.target.files?.[0];if(!file)return;
  if(!file.type.startsWith('image/')){message('Diese Datei ist kein unterstütztes Bild. Bitte wähle JPG, PNG oder ein anderes Bildformat.','warn');return;}
- if(imageUrl)URL.revokeObjectURL(imageUrl);
- imageUrl=URL.createObjectURL(file);
- overlay.onload=()=>{overlay.classList.remove('overlay-hidden');$('empty').style.display='none';$('fit').disabled=false;$('lock').disabled=false;setLocked(false);message('Vorlage geladen. Starte jetzt die Kamera.','good');paint();};
- overlay.onerror=()=>message('Das Bild konnte nicht geladen werden. Bitte probiere eine andere Bilddatei.','warn');
- overlay.src=imageUrl;
+ $('sampleTemplate').value='';
+ const src=URL.createObjectURL(file);
+ loadTemplate(src,'Vorlage geladen. Starte jetzt die Kamera.',src);
+});
+$('sampleTemplate').addEventListener('change',e=>{
+ const name=e.target.value,svg=mangaExamples[name];
+ if(!svg)return;
+ $('imageFile').value='';
+ const title=e.target.selectedOptions[0].textContent;
+ loadTemplate(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,`Manga-Beispiel „${title}“ geladen. Du kannst es jetzt anpassen oder abzeichnen.`);
 });
 async function startCamera(){
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
@@ -169,7 +189,7 @@ $('switch').addEventListener('click',async()=>{facing=facing==='environment'?'us
 $('fit').addEventListener('click',()=>{ $('scale').value=100;$('xpos').value=0;$('ypos').value=0;$('rotate').value=0;paint();message('Vorlage wieder mittig eingepasst.','good');});
 $('reset').addEventListener('click',()=>{ $('opacity').value=62;$('scale').value=100;$('rotate').value=0;$('xpos').value=0;$('ypos').value=0;$('bright').value=100;setLocked(false);paint();message('Einstellungen zurückgesetzt.');});
 $('lock').addEventListener('click',()=>{if(overlay.classList.contains('overlay-hidden'))return;setLocked(!locked);message(locked?'Vorlage fixiert. Du kannst jetzt abzeichnen.':'Vorlage entsperrt. Du kannst sie anpassen.', 'good');});
-$('clear').addEventListener('click',()=>{if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=null;overlay.removeAttribute('src');overlay.classList.add('overlay-hidden');$('empty').style.display='grid';$('imageFile').value='';$('fit').disabled=true;$('lock').disabled=true;setLocked(false);message('Vorlage entfernt. Du kannst ein neues Bild auswählen.');});
+$('clear').addEventListener('click',()=>{if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=null;overlay.removeAttribute('src');overlay.classList.add('overlay-hidden');$('empty').style.display='grid';$('imageFile').value='';$('sampleTemplate').value='';$('fit').disabled=true;$('lock').disabled=true;setLocked(false);message('Vorlage entfernt. Du kannst ein neues Bild auswählen.');});
 const tourSteps=[
  ['✳','Willkommen im Zeichenstudio','Hier kannst du ein eigenes Bild als transparente Vorlage über das Live-Kamerabild legen und es auf Papier nachzeichnen. Das Design bleibt bewusst neutral: Im Mittelpunkt steht deine Zeichnung.'],
  ['▧','1. Vorlage wählen','Tippe auf „Vorlage wählen“ und suche ein Bild auf deinem iPad oder Handy aus. Sobald es geladen ist, siehst du es auf der Zeichenfläche.'],
