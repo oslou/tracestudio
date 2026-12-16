@@ -1,0 +1,7 @@
+{
+  "name": "TRACE — Zeichenstudio",
+  "description": "Neutrales, kostenloses Zeichenstudio zum Abpausen eigener Bilder.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
