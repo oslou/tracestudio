@@ -3,76 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101114">
+<meta name="theme-color" content="#1b5da8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>TRACE — Zeichenstudio</title>
 <link rel="manifest" href="./manifest.json">
 <style>
-:root{color-scheme:dark;--bg:#101114;--surface:#191b20;--surface2:#22252c;--border:#30343d;--text:#f4f5f7;--muted:#a5aab5;--accent:#d8e2ff;--accentInk:#141923;--good:#a8e6c1;--warn:#ffd58a}
+:root{color-scheme:dark;--bg:#14498a;--surface:rgba(255,255,255,.13);--surface2:rgba(255,255,255,.16);--border:rgba(191,219,254,.3);--text:#ffffff;--muted:#d4e6ff;--accent:#dbeafe;--accentInk:#0e2e5c;--good:#a8e6c1;--warn:#fde68a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;min-height:100vh;background:linear-gradient(155deg,#113c73 0%,#1d61b0 50%,#328ae0 100%);background-attachment:fixed;color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button,input{font:inherit}
-button,.filebtn{border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:11px 14px;border-radius:12px;cursor:pointer}
-button:disabled{opacity:.42;cursor:not-allowed}
+button,.filebtn{border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:11px 14px;border-radius:12px;cursor:pointer;transition:transform .12s ease,background-color .15s ease}
+button:hover:not(:disabled),.filebtn:hover{filter:brightness(1.06)}
+button:disabled{opacity:.48;cursor:not-allowed}
 button:focus-visible,.filebtn:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 select{width:100%;border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:11px 12px;border-radius:12px;font:inherit}
+select option{background:#184e90;color:#ffffff}
 select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.top{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--border);background:#14161a}
+.top{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--border);background:linear-gradient(90deg,rgba(15,55,108,.82),rgba(33,100,178,.82));backdrop-filter:blur(12px)}
 .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.13em}
-.mark{width:28px;height:28px;border:1px solid #8794b1;border-radius:9px;display:grid;place-items:center;color:var(--accent);font-size:14px}
-.topright{display:flex;gap:8px;align-items:center}.badge{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:6px 9px}
+.mark{width:28px;height:28px;border:1px solid #93c5fd;border-radius:9px;display:grid;place-items:center;color:var(--accent);font-size:14px;background:rgba(255,255,255,.1)}
+.topright{display:flex;gap:8px;align-items:center}.badge{font-size:11px;color:var(--muted);border:1px solid var(--border);background:rgba(255,255,255,.08);border-radius:99px;padding:6px 9px}
 main{max-width:1120px;margin:auto;padding:20px 16px 40px}
 .introline{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:16px}
 h1{font-size:clamp(23px,4vw,32px);letter-spacing:-.04em;margin:0 0 4px}
 .sub{color:var(--muted);margin:0;font-size:13px}
 .workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:14px;align-items:start}
-.previewcard,.panel{background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden}
+.previewcard,.panel{background:linear-gradient(165deg,rgba(255,255,255,.16),rgba(191,219,254,.08));backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:0 18px 42px rgba(8,33,74,.25)}
 .previewhead{padding:13px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted)}
-.live{display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;background:#777;border-radius:50%}.dot.on{background:var(--good);box-shadow:0 0 10px #a8e6c177}
-.stage{position:relative;background:#050608;aspect-ratio:4/3;min-height:280px;max-height:68vh;overflow:hidden}
+.live{display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;background:#93c5fd;border-radius:50%}.dot.on{background:var(--good);box-shadow:0 0 10px #a8e6c199}
+.stage{position:relative;background:linear-gradient(160deg,#164b8d 0%,#216ab9 55%,#3389e0 100%);aspect-ratio:4/3;min-height:280px;max-height:68vh;overflow:hidden}
 #video{width:100%;height:100%;object-fit:cover;display:block}
 #overlay{position:absolute;left:50%;top:50%;width:78%;height:78%;object-fit:contain;opacity:.62;pointer-events:none;transform:translate(-50%,-50%);transform-origin:center}
-.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:#aeb3be;background:radial-gradient(ellipse at center,#171a20 0%,#08090c 72%)}
-.emptyinner{max-width:300px}.emptyicon{font-size:28px;margin-bottom:10px}.empty strong{display:block;color:#f2f3f5;margin-bottom:6px;font-size:16px}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:#e0edff;background:radial-gradient(ellipse at center,rgba(96,165,250,.32) 0%,rgba(17,58,114,.62) 75%)}
+.emptyinner{max-width:300px}.emptyicon{font-size:28px;margin-bottom:10px}.empty strong{display:block;color:#ffffff;margin-bottom:6px;font-size:16px}
 .previewfoot{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-top:1px solid var(--border)}
 .primary{background:var(--accent);color:var(--accentInk);border-color:var(--accent);font-weight:750}
-#camera{background:#22c55e;color:#052e16;border-color:#22c55e}
-#switch{background:linear-gradient(135deg,#16a34a,#9333ea);color:#ffffff;border-color:#a855f7;font-weight:750}
-.filebtn{display:inline-flex;align-items:center;justify-content:center;background:#22c55e;color:#052e16;border-color:#22c55e;font-weight:750}
+#camera{background:linear-gradient(135deg,#2563eb,#9333ea);color:#ffffff;border-color:#a855f7;font-weight:750}
+#switch{background:linear-gradient(135deg,#2563eb,#9333ea);color:#ffffff;border-color:#a855f7;font-weight:750}
+#ourTemplates{background:linear-gradient(135deg,#2563eb,#9333ea);color:#ffffff;border-color:#a855f7;font-weight:750}
+.filebtn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2563eb,#9333ea);color:#ffffff;border-color:#a855f7;font-weight:750}
 input[type=file]{display:none}
 .side{display:grid;gap:12px}
 .panel{padding:16px}
 .panel h2{font-size:15px;margin:0 0 12px}
 .stepnum{color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
-.control{padding:11px 0;border-top:1px solid #2b2e35}
+.control{padding:11px 0;border-top:1px solid rgba(191,219,254,.2)}
 .control:first-of-type{border-top:0}
 .labelrow{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:8px}
 output{color:var(--muted);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:#d8e2ff}
+input[type=range]{width:100%;accent-color:#bfdbfe}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid2 button{width:100%}
-.status{padding:11px 13px;border-radius:12px;background:#20232a;color:#c7ccd6;font-size:12px;margin-top:12px;min-height:44px}
+.status{padding:11px 13px;border-radius:12px;background:rgba(12,44,88,.44);border:1px solid rgba(191,219,254,.22);color:#eff6ff;font-size:12px;margin-top:12px;min-height:44px}
 .status.good{color:var(--good)}.status.warn{color:var(--warn)}
 .tips{color:var(--muted);font-size:12px;margin:13px 2px 0}
 .overlay-hidden{display:none!important}
-#tour{position:fixed;inset:0;z-index:50;background:#08090beF;display:none;align-items:center;justify-content:center;padding:18px}
-.tourbox{width:min(500px,100%);background:#1b1e24;border:1px solid #444a55;border-radius:22px;padding:22px;box-shadow:0 30px 90px #000}
+#tour{position:fixed;inset:0;z-index:50;background:rgba(11,38,78,.78);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px}
+.tourbox{width:min(500px,100%);background:linear-gradient(160deg,#164988,#246dc2);border:1px solid rgba(191,219,254,.4);border-radius:22px;padding:22px;box-shadow:0 28px 80px rgba(7,26,58,.48)}
 .tourtop,.tourbottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #tourCount{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.13em}
 #tourIcon{font-size:32px;margin:20px 0 10px}
 #tourTitle{font-size:23px;letter-spacing:-.03em;margin:0 0 9px}
-#tourText{color:#c3c8d2;min-height:100px;margin:0}
-.progress{height:4px;background:#363a43;border-radius:9px;margin:20px 0;overflow:hidden}
+#tourText{color:#e0edff;min-height:100px;margin:0}
+.progress{height:4px;background:rgba(255,255,255,.22);border-radius:9px;margin:20px 0;overflow:hidden}
 #tourBar{height:100%;width:20%;background:var(--accent);transition:width .2s}
 .tourbottom button:last-child{background:var(--accent);color:var(--accentInk);border-color:var(--accent);font-weight:800}
-@media(max-width:780px){main{padding:15px 11px 30px}.workspace{grid-template-columns:1fr}.stage{aspect-ratio:4/3;min-height:250px;max-height:55vh}.introline{align-items:start}.badge{display:none}}
+#libraryModal{position:fixed;inset:0;z-index:60;background:rgba(10,34,72,.82);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:14px}
+.libbox{width:min(940px,100%);max-height:92vh;display:flex;flex-direction:column;background:linear-gradient(160deg,#144684,#1f65b8);border:1px solid rgba(191,219,254,.4);border-radius:22px;box-shadow:0 28px 90px rgba(6,24,54,.55);overflow:hidden}
+.libhead{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid rgba(191,219,254,.24)}
+.libhead h2{margin:0;font-size:19px;letter-spacing:-.02em}
+.libhead p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.libbody{padding:16px 20px 22px;overflow-y:auto;display:grid;gap:16px}
+.searchbar{display:flex;gap:8px;flex-wrap:wrap}
+.searchbar input[type=search]{flex:1 1 240px;border:1px solid rgba(191,219,254,.38);background:rgba(10,35,74,.45);color:#fff;padding:12px 14px;border-radius:12px;font:inherit}
+.searchbar input[type=search]::placeholder{color:#bfdbfe}
+.searchbar input[type=search]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.searchmeta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}
+.searchtoggle{display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+.searchtoggle input{width:16px;height:16px;accent-color:#93c5fd;margin:0}
+.catgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.catbtn{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:14px 10px;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(191,219,254,.08));border:1px solid rgba(191,219,254,.34);color:#fff;transition:transform .12s ease,border-color .15s ease}
+.catbtn:hover{transform:translateY(-2px);border-color:#fff}
+.catthumb{width:82px;height:82px;background:#ffffff;border-radius:12px;padding:6px;display:grid;place-items:center;overflow:hidden;box-shadow:0 6px 16px rgba(7,26,58,.24)}
+.catthumb img{width:100%;height:100%;object-fit:contain;display:block}
+.catthumb.collage{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;padding:4px}
+.cattitle{font-weight:750;font-size:14px;line-height:1.25}
+.catcount{font-size:11px;color:#dbeafe;background:rgba(13,44,88,.45);border:1px solid rgba(191,219,254,.25);border-radius:99px;padding:3px 9px}
+.reshead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.reshead h3{margin:0;font-size:16px}
+.secTitle{margin:6px 0 0;font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.tplgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.tplcard{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(191,219,254,.28);color:#fff;text-align:left;cursor:pointer}
+.tplcard:hover{border-color:#fff;background:rgba(255,255,255,.22)}
+.tplimg{width:100%;aspect-ratio:1/1;background:#ffffff;border-radius:10px;padding:6px;display:grid;place-items:center;overflow:hidden}
+.tplimg img{width:100%;height:100%;object-fit:contain;display:block}
+.tplname{font-size:12px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tplsrc{font-size:10px;color:#bfdbfe}
+.libempty{padding:18px;border-radius:14px;background:rgba(12,44,88,.4);border:1px solid rgba(191,219,254,.22);font-size:13px;color:#e0edff;text-align:center}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.chipbtn{padding:7px 12px;border-radius:99px;font-size:12px;background:rgba(255,255,255,.14);border:1px solid rgba(191,219,254,.32);color:#fff}
+.chipbtn.active{background:var(--accent);color:var(--accentInk);border-color:var(--accent);font-weight:750}
+@media(max-width:780px){main{padding:15px 11px 30px}.workspace{grid-template-columns:1fr}.stage{aspect-ratio:4/3;min-height:250px;max-height:55vh}.introline{align-items:start}.badge{display:none}.libbody{padding:12px}.catgrid{gap:8px}.catbtn{padding:10px 6px}.catthumb{width:54px;height:54px}.cattitle{font-size:12px}.catcount{font-size:10px;padding:2px 6px}}
 @media(min-width:781px){.stage{min-height:440px}}
 </style>
 </head>
 <body>
 <header class="top">
- <div class="brand"><span class="mark">T</span><span>TRACE <span style="font-weight:400;color:#9299a8">/ STUDIO</span></span></div>
+ <div class="brand"><span class="mark">T</span><span>TRACE <span style="font-weight:400;color:#bfdbfe">/ STUDIO</span></span></div>
  <div class="topright"><span class="badge">PRIVAT · OHNE WERBUNG</span><button id="help" type="button">Einführung</button></div>
 </header>
 <main>
@@ -92,6 +130,7 @@ input[type=range]{width:100%;accent-color:#d8e2ff}
     <label class="filebtn" for="imageFile">＋ Vorlage wählen</label><input id="imageFile" type="file" accept="image/*">
     <button id="camera" class="primary" type="button">Kamera starten</button>
     <button id="switch" type="button" disabled>Kamera wechseln</button>
+    <button id="ourTemplates" type="button">Unsere Vorlagen</button>
    </div>
   </section>
   <aside class="side">
@@ -124,17 +163,50 @@ input[type=range]{width:100%;accent-color:#d8e2ff}
   <div class="tourbottom"><button id="backTour" type="button" disabled>Zurück</button><button id="nextTour" type="button">Weiter</button></div>
  </div>
 </div>
-<script>
-'use strict';
+<div id="libraryModal" role="dialog" aria-modal="true" aria-labelledby="libTitle">
+ <div class="libbox">
+  <div class="libhead">
+   <div>
+    <h2 id="libTitle">Unsere Vorlagen</h2>
+    <p>1.000 integrierte Zeichenvorlagen in 9 Richtungen + direkte Web-Suche in TRACE</p>
+   </div>
+   <button id="closeLibrary" type="button">Schließen</button>
+  </div>
+  <div class="libbody">
+   <form class="searchbar" id="librarySearchForm">
+    <input id="librarySearch" type="search" maxlength="120" placeholder="Wunschmotiv suchen (z. B. „Katze liegt auf dem Rücken mit Wollknäuel“) …" aria-label="Vorlagen und Web-Suche">
+    <button id="librarySearchBtn" class="primary" type="submit">Suchen</button>
+   </form>
+   <div class="searchmeta">
+    <label class="searchtoggle"><input id="libraryDrawMode" type="checkbox" checked><span>Als Zeichenvorlage suchen (Skizzen &amp; Konturen bevorzugen)</span></label>
+    <span id="libraryHint">Kategorie wählen oder direkt oben suchen</span>
+   </div>
+   <div id="categoryView">
+    <div class="catgrid" id="categoryGrid"></div>
+   </div>
+   <div id="resultsView" style="display:none">
+    <div class="reshead">
+     <h3 id="resultsTitle">Ergebnisse</h3>
+     <button id="backToCategories" type="button">← Zurück zum 3×3-Feld</button>
+    </div>
+    <div id="resultsContent"></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<script type="module">
+import { CATEGORIES, ALL_TEMPLATES, searchLocalTemplates, svgToDataUrl } from './templates.js';
+
 const $=id=>document.getElementById(id);
 const video=$('video'), overlay=$('overlay');
 let stream=null, facing='environment', imageUrl=null, locked=false;
 const sliders=['opacity','scale','rotate','xpos','ypos','bright'];
 function message(text,type=''){const el=$('status');el.textContent=text;el.className='status '+type;}
 const mangaExamples={
- portrait:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" fill="none" stroke="#18191d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M75 199c-12-79 18-145 105-153 94-8 124 54 108 157l-15 58H89z"/><path d="M104 174c0-63 28-105 76-108 50 0 78 43 78 109v61c0 61-36 107-78 107s-76-46-76-107z" fill="#fff"/><path d="M102 164c18-49 14-99 62-116-4 26-18 40-30 52 35-31 70-41 112-35-16 8-29 12-44 15 34 3 55 17 74 42-22-9-39-12-58-11 24 11 42 30 55 54-22-17-48-26-74-29-34-4-66 7-97 28z" fill="#fff"/><path d="M113 211c15-19 39-22 57-4-14 20-40 23-57 4zm77-4c18-18 42-15 57 4-17 19-43 16-57-4z" fill="#fff"/><ellipse cx="142" cy="210" rx="8" ry="12" fill="#18191d" stroke="none"/><ellipse cx="218" cy="210" rx="8" ry="12" fill="#18191d" stroke="none"/><path d="M126 184l-9-12m27 9-2-14m75 14 2-14m25 17 9-12M180 217l-6 28 12 2m-30 27c15 12 34 12 49 0M97 183l21 8m145-8-21 8M139 348l-5 37m87-37 5 37m-100 0h-34c-19 0-31 12-37 28m171-28h34c19 0 31 12 37 28M119 389c16-15 39-22 61-22s45 7 61 22"/></svg>`,
- eye:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 250" fill="none" stroke="#18191d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M56 100c54-59 110-77 154-72-38 12-63 29-78 48 73-40 151-33 233 27-66 70-155 91-231 46-28-17-54-33-78-49z" fill="#fff"/><path d="M94 111c40-47 83-61 116-56 34 5 61 26 81 57-43 43-91 59-137 49-24-5-44-22-60-50z" fill="#fff"/><ellipse cx="211" cy="118" rx="34" ry="45" fill="#fff"/><ellipse cx="211" cy="126" rx="18" ry="29" fill="#18191d"/><circle cx="221" cy="105" r="9" fill="#fff" stroke="none"/><circle cx="200" cy="137" r="4" fill="#fff" stroke="none"/><path d="M70 91l-19-20m43 2L83 48m47-1-3-31m42 14 5-24m191 68 20-18m-42 5 12-25m-46 13 3-29M99 171c42 38 86 55 131 51 41-3 81-22 122-59M110 91c54-48 109-65 164-51"/></svg>`,
- chibi:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400" fill="none" stroke="#18191d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M92 152c-18-46 0-105 66-111 72-7 91 45 70 115l-20 45H109z"/><path d="M104 131c0-47 23-76 56-76s56 29 56 76v39c0 48-25 79-56 79s-56-31-56-79z" fill="#fff"/><path d="M101 129c5-48 30-88 83-83 26 3 43 19 52 44-23-15-44-20-64-18 18 7 31 17 42 31-31-14-61-12-91 4-9 5-16 12-22 22z" fill="#fff"/><path d="M113 151c12-14 28-15 41-2-10 15-29 16-41 2zm46-2c13-13 29-12 41 2-12 14-31 13-41-2z" fill="#fff"/><ellipse cx="135" cy="151" rx="6" ry="9" fill="#18191d" stroke="none"/><ellipse cx="180" cy="151" rx="6" ry="9" fill="#18191d" stroke="none"/><path d="M151 172l-3 10 8 1m-15 13c8 7 17 7 25 0M105 233c-23 5-36 21-40 45l-8 57c-2 15 16 21 24 7l21-39 4 78h110l4-78 21 39c8 14 26 8 24-7l-8-57c-4-24-17-40-40-45-18 17-38 25-61 25s-43-8-61-25z" fill="#fff"/><path d="M111 250c13 11 30 16 49 16s36-5 49-16M124 381l-8 13m80-13 8 13"/></svg>`
+ portrait:(ALL_TEMPLATES.find(t=>t.id==='manga-1')||ALL_TEMPLATES[0]).svg,
+ eye:(ALL_TEMPLATES.find(t=>t.title.includes('Kampfaugen'))||ALL_TEMPLATES[0]).svg,
+ chibi:(ALL_TEMPLATES.find(t=>t.title.includes('Chibi'))||ALL_TEMPLATES[0]).svg
 };
 function paint(){
  const vals={opacity:+$('opacity').value,scale:+$('scale').value,rotate:+$('rotate').value,xpos:+$('xpos').value,ypos:+$('ypos').value,bright:+$('bright').value};
@@ -148,11 +220,15 @@ function setLocked(value){
  locked=value;sliders.forEach(id=>$(id).disabled=locked);
  $('lock').textContent=locked?'Vorlage entsperren':'Vorlage fixieren';
 }
-function loadTemplate(src,statusText,ownedUrl=null){
+function loadTemplate(src,statusText,ownedUrl=null,fallbackSrc=null){
  if(imageUrl)URL.revokeObjectURL(imageUrl);
  imageUrl=ownedUrl;
+ let triedFallback=false;
  overlay.onload=()=>{overlay.classList.remove('overlay-hidden');$('empty').style.display='none';$('fit').disabled=false;$('lock').disabled=false;setLocked(false);message(statusText,'good');paint();};
- overlay.onerror=()=>message('Die Vorlage konnte nicht geladen werden. Bitte wähle ein anderes Bild.','warn');
+ overlay.onerror=()=>{
+  if(fallbackSrc&&!triedFallback){triedFallback=true;overlay.src=fallbackSrc;return;}
+  message('Die Vorlage konnte nicht geladen werden. Bitte wähle ein anderes Bild.','warn');
+ };
  overlay.src=src;
 }
 sliders.forEach(id=>$(id).addEventListener('input',paint));
@@ -192,10 +268,373 @@ $('fit').addEventListener('click',()=>{ $('scale').value=100;$('xpos').value=0;$
 $('reset').addEventListener('click',()=>{ $('opacity').value=62;$('scale').value=100;$('rotate').value=0;$('xpos').value=0;$('ypos').value=0;$('bright').value=100;setLocked(false);paint();message('Einstellungen zurückgesetzt.');});
 $('lock').addEventListener('click',()=>{if(overlay.classList.contains('overlay-hidden'))return;setLocked(!locked);message(locked?'Vorlage fixiert. Du kannst jetzt abzeichnen.':'Vorlage entsperrt. Du kannst sie anpassen.', 'good');});
 $('clear').addEventListener('click',()=>{if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=null;overlay.removeAttribute('src');overlay.classList.add('overlay-hidden');$('empty').style.display='grid';$('imageFile').value='';$('sampleTemplate').value='';$('fit').disabled=true;$('lock').disabled=true;setLocked(false);message('Vorlage entfernt. Du kannst ein neues Bild auswählen.');});
+
+// Unsere Vorlagen (3x3 Kategorien + 1.000 Motive + integrierte Web-Suche)
+function closeLibrary(){$('libraryModal').style.display='none';}
+function showCategoryOverview(){
+ $('categoryView').style.display='block';
+ $('resultsView').style.display='none';
+ $('libraryHint').textContent='9 Richtungen · 1.000 Vorlagen · oder oben Wunschmotiv suchen';
+}
+function createTemplateCard(title,thumbUrl,subtitleText,stageUrl=thumbUrl,stageFallback=null){
+ const btn=document.createElement('button');
+ btn.type='button';
+ btn.className='tplcard';
+ const wrap=document.createElement('div');
+ wrap.className='tplimg';
+ const img=document.createElement('img');
+ img.loading='lazy';
+ img.referrerPolicy='no-referrer';
+ img.alt=title;
+ img.src=thumbUrl;
+ img.onerror=()=>{if(stageUrl&&img.src!==stageUrl)img.src=stageUrl;};
+ wrap.appendChild(img);
+ const nameEl=document.createElement('div');
+ nameEl.className='tplname';
+ nameEl.textContent=title;
+ btn.appendChild(wrap);
+ btn.appendChild(nameEl);
+ if(subtitleText){
+  const srcEl=document.createElement('div');
+  srcEl.className='tplsrc';
+  srcEl.textContent=subtitleText;
+  btn.appendChild(srcEl);
+ }
+ btn.addEventListener('click',()=>{
+  $('imageFile').value='';
+  $('sampleTemplate').value='';
+  loadTemplate(stageUrl,`Vorlage „${title}“ geladen. Du kannst sie jetzt anpassen oder abzeichnen.`,null,stageFallback);
+  closeLibrary();
+ });
+ return btn;
+}
+const FEATURED_CAT_ART={
+ haeuser:{title:'Japanischer Manga-Tempel & Bonsai',url:'/src/assets/images/cat_haeuser_manga_1797516376591.jpg'},
+ natur:{title:'Sakura-Kirschblüten & Bonsai (Manga-Stil)',url:'/src/assets/images/cat_natur_manga_1797516376380.jpg'},
+ 'suesse-tiere':{title:'Kawaii Manga-Kätzchen & Welpe',url:'/src/assets/images/cat_suesse_tiere_manga_1797516376688.jpg'},
+ lernen:{title:'Manga-Kopf & Augen Zeichen-Vorlage',url:'/src/assets/images/cat_lernen_manga_1797516377088.jpg'}
+};
+const categoryThumbBoxes=new Map();
+let categoryThumbsLoaded=false;
+async function hydrateCategoryThumbs(){
+ if(categoryThumbsLoaded)return;
+ try{
+  const res=await fetch('/api/category-thumbs');
+  const data=await res.json();
+  const thumbs=data&&data.thumbs?data.thumbs:{};
+  let loadedCount=0;
+  for(const cat of CATEGORIES){
+   const box=categoryThumbBoxes.get(cat.id);
+   const list=Array.isArray(thumbs[cat.id])?thumbs[cat.id]:[];
+   if(!box||!list.length)continue;
+   loadedCount++;
+   box.textContent='';
+   if(cat.id==='manga'&&list.length>=4){
+    box.className='catthumb collage';
+    list.slice(0,4).forEach((url,i)=>{
+     const im=document.createElement('img');
+     im.referrerPolicy='no-referrer';
+     im.alt=`${cat.name} ${i+1}`;
+     im.src=url;
+     im.onerror=()=>{im.src=svgToDataUrl((ALL_TEMPLATES.find(t=>t.id===`manga-${i+1}`)||cat).svg||cat.iconSvg);};
+     box.appendChild(im);
+    });
+   }else{
+    box.className='catthumb';
+    const im=document.createElement('img');
+    im.referrerPolicy='no-referrer';
+    im.alt=cat.name;
+    im.src=list[0];
+    im.onerror=()=>{im.src=svgToDataUrl(cat.iconSvg);};
+    box.appendChild(im);
+   }
+  }
+  if(loadedCount===CATEGORIES.length)categoryThumbsLoaded=true;
+ }catch{}
+}
+function renderCategoryGrid(){
+ const grid=$('categoryGrid');
+ grid.textContent='';
+ categoryThumbBoxes.clear();
+ for(const cat of CATEGORIES){
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='catbtn';
+  const thumb=document.createElement('div');
+  thumb.className='catthumb';
+  const img=document.createElement('img');
+  img.alt=cat.name;
+  img.src=svgToDataUrl(cat.iconSvg);
+  thumb.appendChild(img);
+  categoryThumbBoxes.set(cat.id,thumb);
+  const title=document.createElement('div');
+  title.className='cattitle';
+  title.textContent=cat.name;
+  const count=document.createElement('span');
+  count.className='catcount';
+  count.textContent=`${cat.count} Vorlagen`;
+  btn.appendChild(thumb);
+  btn.appendChild(title);
+  btn.appendChild(count);
+  btn.addEventListener('click',()=>openCategory(cat));
+  grid.appendChild(btn);
+ }
+ hydrateCategoryThumbs();
+}
+function openCategory(cat){
+ const items=ALL_TEMPLATES.filter(t=>t.categoryId===cat.id);
+ $('categoryView').style.display='none';
+ $('resultsView').style.display='block';
+ $('resultsTitle').textContent=`${cat.name} (${items.length} Studio-Vorlagen + echte Skizzen)`;
+ $('libraryHint').textContent=cat.subtitle;
+ const box=$('resultsContent');
+ box.textContent='';
+
+ // Themen-Auswahl-Chips (z. B. Alle Manga-Helden, Dragon Ball, Naruto, One Piece, Demon Slayer)
+ let activeQuery=cat.searchQuery;
+ let activeQueries=Array.isArray(cat.searchQueries)?cat.searchQueries:null;
+ let realOffset=0;
+ if(Array.isArray(cat.subTopics)&&cat.subTopics.length){
+  const chipRow=document.createElement('div');
+  chipRow.className='chiprow';
+  cat.subTopics.forEach((topic,idx)=>{
+   const cBtn=document.createElement('button');
+   cBtn.type='button';
+   cBtn.className='chipbtn'+(idx===0?' active':'');
+   cBtn.textContent=topic.label;
+   cBtn.addEventListener('click',()=>{
+    chipRow.querySelectorAll('.chipbtn').forEach(b=>b.classList.remove('active'));
+    cBtn.classList.add('active');
+    activeQueries=Array.isArray(topic.queries)?topic.queries:null;
+    activeQuery=topic.q||cat.searchQuery;
+    realOffset=0;
+    realGrid.textContent='';
+    loadRealBatch(false);
+   });
+   chipRow.appendChild(cBtn);
+  });
+  box.appendChild(chipRow);
+ }
+
+ const realTitle=document.createElement('div');
+ realTitle.className='secTitle';
+ realTitle.style.marginTop='10px';
+ realTitle.textContent=`Echte Zeichenvorlagen · ${cat.name}`;
+ box.appendChild(realTitle);
+
+ const realStatus=document.createElement('div');
+ realStatus.className='libempty';
+ realStatus.style.marginTop='8px';
+ realStatus.textContent='Echte Zeichenvorlagen werden geladen …';
+ box.appendChild(realStatus);
+
+ const realGrid=document.createElement('div');
+ realGrid.className='tplgrid';
+ realGrid.style.marginTop='8px';
+ box.appendChild(realGrid);
+
+ const moreRealBtn=document.createElement('button');
+ moreRealBtn.type='button';
+ moreRealBtn.style.marginTop='10px';
+ moreRealBtn.style.width='100%';
+ moreRealBtn.textContent='Mehr echte Vorlagen laden';
+
+ async function loadRealBatch(append){
+  if(!append){
+   realStatus.style.display='block';
+   realStatus.textContent='Echte Zeichenvorlagen werden geladen …';
+   moreRealBtn.remove();
+  }else{
+   moreRealBtn.disabled=true;
+   moreRealBtn.textContent='Weitere echte Vorlagen werden geladen …';
+  }
+  try{
+   let list=[];
+   let rawBatchCount=0;
+   if(activeQueries&&activeQueries.length){
+    const perOffset=Math.floor(realOffset/activeQueries.length);
+    const perLimit=Math.max(4,Math.floor(30/activeQueries.length));
+    const batches=await Promise.all(
+     activeQueries.map(qStr=>
+      fetch(`/api/search?q=${encodeURIComponent(qStr)}&mode=drawing&offset=${perOffset}`)
+       .then(r=>r.json())
+       .then(d=>Array.isArray(d.results)?d.results.slice(0,perLimit):[])
+       .catch(()=>[])
+     )
+    );
+    const maxLen=Math.max(...batches.map(b=>b.length),0);
+    for(let i=0;i<maxLen;i++){
+     for(const b of batches){
+      if(b[i])list.push(b[i]);
+     }
+    }
+    rawBatchCount=list.length;
+   }else{
+    const res=await fetch(`/api/search?q=${encodeURIComponent(activeQuery)}&mode=drawing&offset=${realOffset}`);
+    const data=await res.json();
+    list=Array.isArray(data.results)?data.results:[];
+    rawBatchCount=list.length;
+   }
+   if(!append&&!list.length){
+    realStatus.textContent='Gerade keine Online-Vorlagen gefunden – unten findest du die Offline Studio-Konturen.';
+    showOfflineSection();
+    return;
+   }
+   realStatus.style.display='none';
+   if(!append&&FEATURED_CAT_ART[cat.id]){
+    const feat=FEATURED_CAT_ART[cat.id];
+    realGrid.appendChild(createTemplateCard(feat.title,feat.url,'TRACE Manga-Studio',feat.url,feat.url));
+   }
+   for(const item of list){
+    const fullProxy=`/api/image-proxy?url=${encodeURIComponent(item.imageUrl)}`;
+    const thumbProxy=`/api/image-proxy?url=${encodeURIComponent(item.thumbUrl||item.imageUrl)}`;
+    realGrid.appendChild(createTemplateCard(item.title||cat.name,thumbProxy,item.source||'Zeichenvorlage',fullProxy,thumbProxy));
+   }
+   realOffset+=rawBatchCount;
+   if(rawBatchCount>=12&&realOffset<180){
+    moreRealBtn.disabled=false;
+    moreRealBtn.textContent=`Mehr echte Vorlagen laden (${realOffset} geladen)`;
+    if(!moreRealBtn.parentElement)realGrid.after(moreRealBtn);
+   }else{
+    moreRealBtn.remove();
+   }
+  }catch{
+   realStatus.style.display='block';
+   realStatus.textContent='Online-Vorlagen gerade nicht erreichbar – unten findest du die Offline Studio-Konturen.';
+   moreRealBtn.remove();
+   showOfflineSection();
+  }
+ }
+
+ // Offline Studio-Konturen nur bei Bedarf einblenden (Reserve-Motive)
+ const offlineWrap=document.createElement('div');
+ offlineWrap.style.marginTop='18px';
+ const toggleOfflineBtn=document.createElement('button');
+ toggleOfflineBtn.type='button';
+ toggleOfflineBtn.style.width='100%';
+ toggleOfflineBtn.textContent=`Offline Studio-Konturen einblenden (${items.length} Reserve-Motive)`;
+ offlineWrap.appendChild(toggleOfflineBtn);
+ box.appendChild(offlineWrap);
+
+ let offlineBuilt=false;
+ function showOfflineSection(){
+  if(offlineBuilt)return;
+  offlineBuilt=true;
+  toggleOfflineBtn.remove();
+  const studioTitle=document.createElement('div');
+  studioTitle.className='secTitle';
+  studioTitle.textContent=`Offline Studio-Konturen (${items.length} Reserve-Motive)`;
+  offlineWrap.appendChild(studioTitle);
+
+  const grid=document.createElement('div');
+  grid.className='tplgrid';
+  grid.style.marginTop='8px';
+  offlineWrap.appendChild(grid);
+  let shown=0;
+  const pageSize=36;
+  const moreBtn=document.createElement('button');
+  moreBtn.type='button';
+  moreBtn.style.marginTop='12px';
+  moreBtn.style.width='100%';
+  function appendChunk(){
+   const slice=items.slice(shown,shown+pageSize);
+   for(const tpl of slice){
+    grid.appendChild(createTemplateCard(tpl.title,svgToDataUrl(tpl.svg),tpl.categoryName));
+   }
+   shown+=slice.length;
+   if(shown<items.length){
+    moreBtn.textContent=`Weitere Studio-Konturen laden (${shown} von ${items.length})`;
+    if(!moreBtn.parentElement)offlineWrap.appendChild(moreBtn);
+   }else if(moreBtn.parentElement){
+    moreBtn.remove();
+   }
+  }
+  moreBtn.addEventListener('click',appendChunk);
+  appendChunk();
+ }
+ toggleOfflineBtn.addEventListener('click',showOfflineSection);
+
+ moreRealBtn.addEventListener('click',()=>loadRealBatch(true));
+ loadRealBatch(false);
+}
+async function runIntegratedSearch(rawQuery){
+ const q=rawQuery.trim();
+ if(!q){showCategoryOverview();return;}
+ $('categoryView').style.display='none';
+ $('resultsView').style.display='block';
+ $('resultsTitle').textContent=`Suche: „${q}“`;
+ $('libraryHint').textContent='Integrierte Suche in Studio-Vorlagen & Web-Bildern';
+ const box=$('resultsContent');
+ box.textContent='';
+
+ const localMatches=searchLocalTemplates(q);
+ const localTitle=document.createElement('div');
+ localTitle.className='secTitle';
+ localTitle.textContent=`Passende Studio-Vorlagen (${localMatches.length})`;
+ box.appendChild(localTitle);
+
+ if(localMatches.length){
+  const lGrid=document.createElement('div');
+  lGrid.className='tplgrid';
+  lGrid.style.marginTop='8px';
+  for(const tpl of localMatches){
+   lGrid.appendChild(createTemplateCard(tpl.title,svgToDataUrl(tpl.svg),tpl.categoryName));
+  }
+  box.appendChild(lGrid);
+ }else{
+  const none=document.createElement('div');
+  none.className='libempty';
+  none.style.marginTop='8px';
+  none.textContent='Kein direkter Treffer in den 1.000 Studio-Vorlagen – die integrierte Web-Suche sucht direkt weiter …';
+  box.appendChild(none);
+ }
+
+ const webTitle=document.createElement('div');
+ webTitle.className='secTitle';
+ webTitle.style.marginTop='16px';
+ webTitle.textContent='Integrierte Web-Suche (direkt in TRACE)';
+ box.appendChild(webTitle);
+
+ const webStatus=document.createElement('div');
+ webStatus.className='libempty';
+ webStatus.style.marginTop='8px';
+ webStatus.textContent='Suche im Web läuft …';
+ box.appendChild(webStatus);
+
+ try{
+  const mode=$('libraryDrawMode').checked?'drawing':'all';
+  const res=await fetch(`/api/search?q=${encodeURIComponent(q)}&mode=${mode}`);
+  const data=await res.json();
+  const items=Array.isArray(data.results)?data.results:[];
+  if(!items.length){
+   webStatus.textContent='Keine Web-Bilder gefunden. Versuche andere Begriffe oder schalte „Als Zeichenvorlage suchen“ um.';
+   return;
+  }
+  webStatus.remove();
+  const wGrid=document.createElement('div');
+  wGrid.className='tplgrid';
+  wGrid.style.marginTop='8px';
+  for(const item of items){
+   const fullProxy=`/api/image-proxy?url=${encodeURIComponent(item.imageUrl)}`;
+   const thumbProxy=`/api/image-proxy?url=${encodeURIComponent(item.thumbUrl||item.imageUrl)}`;
+   wGrid.appendChild(createTemplateCard(item.title||q,thumbProxy,item.source||'Websuche',fullProxy,thumbProxy));
+  }
+  box.appendChild(wGrid);
+ }catch{
+  webStatus.textContent='Web-Suche konnte gerade nicht erreicht werden. Du kannst aber alle 1.000 Studio-Vorlagen nutzen.';
+ }
+}
+renderCategoryGrid();
+$('ourTemplates').addEventListener('click',()=>{showCategoryOverview();hydrateCategoryThumbs();$('libraryModal').style.display='flex';});
+$('closeLibrary').addEventListener('click',closeLibrary);
+$('libraryModal').addEventListener('click',e=>{if(e.target===$('libraryModal'))closeLibrary();});
+$('backToCategories').addEventListener('click',()=>{$('librarySearch').value='';showCategoryOverview();});
+$('librarySearchForm').addEventListener('submit',e=>{e.preventDefault();runIntegratedSearch($('librarySearch').value);});
+
 const tourSteps=[
- ['✳','Willkommen im Zeichenstudio','Hier kannst du ein eigenes Bild als transparente Vorlage über das Live-Kamerabild legen und es auf Papier nachzeichnen. Das Design bleibt bewusst neutral: Im Mittelpunkt steht deine Zeichnung.'],
- ['▧','1. Vorlage wählen','Tippe auf „Vorlage wählen“ und suche ein Bild auf deinem iPad oder Handy aus. Sobald es geladen ist, siehst du es auf der Zeichenfläche.'],
- ['◉','2. Kamera starten','Tippe auf „Kamera starten“ und erlaube den Kamerazugriff. Wichtig: iPhone und iPad benötigen dafür normalerweise eine sichere HTTPS-Adresse. Eine lokal geöffnete HTML-Datei reicht oft nicht.'],
+ ['✳','Willkommen im Zeichenstudio','Hier kannst du ein eigenes Bild oder eines von 1.000 Motiven aus „Unsere Vorlagen“ über das Live-Kamerabild legen und es auf Papier nachzeichnen.'],
+ ['▧','1. Vorlage wählen','Tippe auf „Vorlage wählen“ für eigene Bilder oder öffne „Unsere Vorlagen“ für 9 Kategorien mit 1.000 Vorlagen und integrierter Web-Suche.'],
+ ['◉','2. Kamera starten','Tippe auf „Kamera starten“ und erlaube den Kamerazugriff. Wichtig: iPhone und iPad benötigen dafür normalerweise eine sichere HTTPS-Adresse.'],
  ['◌','3. Vorlage ausrichten','Passe Deckkraft, Größe und Drehung an. Mit den Reglern „Waagerecht“ und „Senkrecht“ verschiebst du die Vorlage, bis sie genau über dem Papier liegt.'],
  ['▣','4. Fixieren','Wenn die Vorlage passt, tippe auf „Vorlage fixieren“. Die Regler werden gesperrt, damit du sie beim Zeichnen nicht versehentlich verstellst.'],
  ['✎','5. Zeichne los','Lege dein Gerät stabil über das Blatt und zeichne die sichtbaren Linien nach. Über „Einführung“ oben kannst du diese Erklärung jederzeit wiederholen.']
