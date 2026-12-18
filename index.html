@@ -3,75 +3,190 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101114">
+<meta name="theme-color" content="#3b2896">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>TRACE — Zeichenstudio</title>
 <link rel="manifest" href="./manifest.json">
 <style>
-:root{color-scheme:dark;--bg:#101114;--surface:#191b20;--surface2:#22252c;--border:#30343d;--text:#f4f5f7;--muted:#a5aab5;--accent:#d8e2ff;--accentInk:#141923;--good:#a8e6c1;--warn:#ffd58a}
+:root{color-scheme:dark;--bg:#1c195c;--surface:rgba(139,92,246,.16);--surface2:rgba(99,102,241,.22);--border:rgba(216,180,254,.36);--text:#ffffff;--muted:#e2d9ff;--accent:#ede9fe;--accentInk:#251054;--good:#a8e6c1;--warn:#fde68a;--btnGrad:linear-gradient(135deg,#2563eb,#9333ea)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;min-height:100vh;background:linear-gradient(145deg,#131b57 0%,#26389c 38%,#5b21b6 76%,#7e22ce 100%);background-attachment:fixed;color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:padding-bottom .2s ease}
+body.has-music-dock{padding-bottom:136px}
 button,input{font:inherit}
-button,.filebtn{border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:11px 14px;border-radius:12px;cursor:pointer}
-button:disabled{opacity:.42;cursor:not-allowed}
+button,.filebtn{border:1px solid rgba(216,180,254,.42);background:linear-gradient(135deg,rgba(37,99,235,.44),rgba(147,51,234,.44));color:var(--text);padding:11px 14px;border-radius:12px;cursor:pointer;transition:transform .12s ease,filter .15s ease,border-color .15s ease}
+button:hover:not(:disabled),.filebtn:hover{filter:brightness(1.1);border-color:#e9d5ff}
+button:disabled{opacity:.48;cursor:not-allowed}
 button:focus-visible,.filebtn:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-select{width:100%;border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:11px 12px;border-radius:12px;font:inherit}
+select{width:100%;border:1px solid rgba(216,180,254,.42);background:linear-gradient(135deg,rgba(37,99,235,.38),rgba(126,34,206,.4));color:var(--text);padding:11px 12px;border-radius:12px;font:inherit}
+select option{background:#2d1b69;color:#ffffff}
 select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.top{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--border);background:#14161a}
+.top{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--border);background:linear-gradient(90deg,rgba(20,27,87,.88),rgba(88,28,135,.86));backdrop-filter:blur(12px)}
 .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.13em}
-.mark{width:28px;height:28px;border:1px solid #8794b1;border-radius:9px;display:grid;place-items:center;color:var(--accent);font-size:14px}
-.topright{display:flex;gap:8px;align-items:center}.badge{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:6px 9px}
+.mark{width:28px;height:28px;border:1px solid #c4b5fd;border-radius:9px;display:grid;place-items:center;color:#f5f3ff;font-size:14px;background:var(--btnGrad)}
+.topright{display:flex;gap:8px;align-items:center}.badge{font-size:11px;color:var(--muted);border:1px solid var(--border);background:linear-gradient(135deg,rgba(37,99,235,.28),rgba(147,51,234,.28));border-radius:99px;padding:6px 9px}
+.verbadge{font-size:11px;font-weight:750;color:#f5f3ff;border:1px solid rgba(216,180,254,.48);background:linear-gradient(135deg,rgba(37,99,235,.42),rgba(147,51,234,.42));border-radius:99px;padding:6px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.verbadge.outdated{background:linear-gradient(135deg,#2563eb,#9333ea);border-color:#fde68a;color:#fef9c3;cursor:pointer}
+.appfoot{margin-top:18px;text-align:center;font-size:12px;color:var(--muted);opacity:.9}
 main{max-width:1120px;margin:auto;padding:20px 16px 40px}
 .introline{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:16px}
 h1{font-size:clamp(23px,4vw,32px);letter-spacing:-.04em;margin:0 0 4px}
 .sub{color:var(--muted);margin:0;font-size:13px}
 .workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:14px;align-items:start}
-.previewcard,.panel{background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden}
-.previewhead{padding:13px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted)}
-.live{display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;background:#777;border-radius:50%}.dot.on{background:var(--good);box-shadow:0 0 10px #a8e6c177}
-.stage{position:relative;background:#050608;aspect-ratio:4/3;min-height:280px;max-height:68vh;overflow:hidden}
+.previewcard,.panel{background:linear-gradient(160deg,rgba(37,99,235,.24),rgba(147,51,234,.22));backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:0 18px 44px rgba(15,10,48,.38)}
+.previewhead{padding:13px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted);background:linear-gradient(90deg,rgba(29,40,120,.38),rgba(107,33,168,.32))}
+.live{display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;background:#c4b5fd;border-radius:50%}.dot.on{background:var(--good);box-shadow:0 0 10px #a8e6c199}
+.stage{position:relative;background:linear-gradient(155deg,#18266d 0%,#3044b5 48%,#6d28d9 100%);aspect-ratio:4/3;min-height:280px;max-height:68vh;overflow:hidden}
 #video{width:100%;height:100%;object-fit:cover;display:block}
 #overlay{position:absolute;left:50%;top:50%;width:78%;height:78%;object-fit:contain;opacity:.62;pointer-events:none;transform:translate(-50%,-50%);transform-origin:center}
-.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:#aeb3be;background:radial-gradient(ellipse at center,#171a20 0%,#08090c 72%)}
-.emptyinner{max-width:300px}.emptyicon{font-size:28px;margin-bottom:10px}.empty strong{display:block;color:#f2f3f5;margin-bottom:6px;font-size:16px}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:#ede9fe;background:radial-gradient(ellipse at center,rgba(168,85,247,.32) 0%,rgba(19,22,72,.7) 76%)}
+.emptyinner{max-width:300px}.emptyicon{font-size:28px;margin-bottom:10px}.empty strong{display:block;color:#ffffff;margin-bottom:6px;font-size:16px}
 .previewfoot{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-top:1px solid var(--border)}
-.primary{background:var(--accent);color:var(--accentInk);border-color:var(--accent);font-weight:750}
-.filebtn{display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--accentInk);border-color:var(--accent);font-weight:750}
+.previewcta{padding:0 12px 12px;display:grid;gap:8px}
+#musicBtn,#audiobookBtn{width:100%;padding:16px 20px;font-size:16px;border-radius:14px;background:var(--btnGrad);color:#ffffff;border-color:#a855f7;font-weight:800;letter-spacing:.01em;box-shadow:0 10px 24px rgba(88,28,135,.38)}
+#musicModal,#audiobookModal{position:fixed;inset:0;z-index:65;background:rgba(14,11,46,.84);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:14px 14px 136px}
+.ab-catgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ab-catbtn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;padding:13px 12px;border-radius:16px;background:linear-gradient(155deg,rgba(37,99,235,.36),rgba(147,51,234,.36));border:1px solid rgba(216,180,254,.42);color:#fff}
+.ab-catbtn:hover{transform:translateY(-2px);border-color:#fff}
+.ab-itemgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:8px}
+.ab-item{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:10px 12px;border-radius:13px;background:linear-gradient(135deg,rgba(37,99,235,.26),rgba(126,34,206,.26));border:1px solid rgba(216,180,254,.32);color:#fff}
+.ab-item:hover{border-color:#fff;background:linear-gradient(135deg,rgba(37,99,235,.42),rgba(147,51,234,.42))}
+.ab-item-title{font-weight:750;font-size:13px;line-height:1.3}
+.ab-item-sub{font-size:11px;color:#e9d5ff}
+.ab-kind{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#f5f3ff;background:rgba(20,16,64,.55);border:1px solid rgba(216,180,254,.32);border-radius:99px;padding:2px 7px;margin-top:3px}
+@media(max-width:780px){.ab-catgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.musicbox{width:min(880px,100%);max-height:100%;display:flex;flex-direction:column;background:linear-gradient(155deg,#1b2878 0%,#3730a3 46%,#6b21a8 100%);border:1px solid rgba(216,180,254,.44);border-radius:22px;box-shadow:0 28px 90px rgba(10,6,36,.62);overflow:hidden}
+.musicbody{padding:16px 20px 20px;overflow-y:auto;display:grid;gap:14px;flex:1 1 auto}
+.genregrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.genrebtn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;padding:14px 12px;border-radius:16px;background:linear-gradient(155deg,rgba(37,99,235,.36),rgba(147,51,234,.36));border:1px solid rgba(216,180,254,.42);color:#fff}
+.genrebtn:hover{transform:translateY(-2px);border-color:#fff}
+.genreicon{font-size:22px;line-height:1}
+.genretitle{font-weight:800;font-size:14px;line-height:1.2}
+.genresub{font-size:11px;color:#e9d5ff;line-height:1.3}
+.songlist{display:grid;gap:8px}
+.songrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:13px;background:linear-gradient(135deg,rgba(37,99,235,.26),rgba(126,34,206,.26));border:1px solid rgba(216,180,254,.3);color:#fff;width:100%}
+.songrow:hover{border-color:#fff;background:linear-gradient(135deg,rgba(37,99,235,.42),rgba(147,51,234,.42))}
+.songrow.active{background:var(--btnGrad);border-color:#e9d5ff}
+.songmain{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;padding:2px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.songmain:hover:not(:disabled){filter:none}
+.songadd{flex-shrink:0;width:36px;height:36px;padding:0;border-radius:10px;display:grid;place-items:center;font-size:17px;font-weight:800;background:rgba(20,16,64,.55);border:1px solid rgba(216,180,254,.4);color:#f5f3ff}
+.songadd.saved{background:var(--btnGrad);border-color:#e9d5ff;color:#ffffff}
+.songcover{width:52px;height:40px;border-radius:8px;background:rgba(20,16,64,.65);object-fit:cover;display:block}
+.songmeta{min-width:0}
+.songtitle{font-weight:750;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.songartist{font-size:12px;color:#e9d5ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.songright{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.songdur{font-size:11px;font-weight:700;color:#ede9fe;background:rgba(20,16,64,.55);border:1px solid rgba(216,180,254,.28);border-radius:99px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.songplay{font-size:12px;font-weight:750;padding:6px 10px;border-radius:99px;background:rgba(20,16,64,.55);border:1px solid rgba(216,180,254,.36)}
+.ambientbar{display:grid;gap:8px;padding-top:4px}
+.musicgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.trackbtn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(37,99,235,.26),rgba(126,34,206,.26));border:1px solid rgba(216,180,254,.32);color:#fff}
+.trackbtn:hover{border-color:#fff}
+.trackbtn.active{background:var(--btnGrad);border-color:#e9d5ff}
+.tracktitle{font-weight:750;font-size:13px}
+.tracksub{font-size:11px;color:#e9d5ff}
+#studioPlayerDock{position:fixed;left:12px;right:12px;bottom:10px;z-index:70;max-width:900px;margin:auto;border-radius:18px;padding:10px 14px;background:linear-gradient(135deg,rgba(25,35,108,.97),rgba(88,28,135,.97));border:1px solid rgba(216,180,254,.48);box-shadow:0 20px 55px rgba(8,5,32,.65);backdrop-filter:blur(14px);display:grid;gap:8px;transition:transform .22s ease,opacity .2s ease}
+#studioPlayerDock.dock-hidden{transform:translateY(125%);opacity:0;pointer-events:none}
+#studioPlayerDock.dock-open{transform:translateY(0);opacity:1;pointer-events:auto}
+.docktop{display:flex;align-items:center;gap:10px;min-width:0}
+#ytFrameBox{width:84px;height:48px;border-radius:10px;overflow:hidden;background:rgba(16,12,56,.8);border:1px solid rgba(216,180,254,.4);flex-shrink:0;position:relative}
+#ytFrameBox iframe,#ytHost{width:100%;height:100%;display:block;border:0}
+.dockinfo{min-width:0;flex:1 1 auto;display:grid;gap:4px}
+.playerinfo{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.playernow{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:750}
+.seekrow{display:flex;align-items:center;gap:8px;font-size:11px;color:#e9d5ff;font-variant-numeric:tabular-nums}
+.seekrow input[type=range]{flex:1 1 auto;height:4px;accent-color:#c084fc}
+.musicctrl{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.musicctrl button{padding:7px 11px;font-size:13px;border-radius:10px}
+#musicToggle{background:var(--btnGrad);color:#ffffff;border-color:#a855f7;font-weight:750;min-width:116px}
+.musicctrl button.active{background:var(--accent);color:var(--accentInk);border-color:var(--accent);font-weight:750}
+.musicvol{flex:1 1 130px;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+@media(max-width:780px){.genregrid{grid-template-columns:repeat(2,minmax(0,1fr))}.songdur{display:none}#studioPlayerDock{left:8px;right:8px;bottom:8px;padding:9px 10px}#ytFrameBox{width:68px;height:40px}}
+.primary{background:var(--btnGrad);color:#ffffff;border-color:#a855f7;font-weight:750;box-shadow:0 6px 18px rgba(79,70,229,.3)}
+#camera,#switch,#ourTemplates{background:var(--btnGrad);color:#ffffff;border-color:#a855f7;font-weight:750}
+.filebtn{display:inline-flex;align-items:center;justify-content:center;background:var(--btnGrad);color:#ffffff;border-color:#a855f7;font-weight:750}
 input[type=file]{display:none}
 .side{display:grid;gap:12px}
 .panel{padding:16px}
 .panel h2{font-size:15px;margin:0 0 12px}
 .stepnum{color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
-.control{padding:11px 0;border-top:1px solid #2b2e35}
+.control{padding:11px 0;border-top:1px solid rgba(216,180,254,.22)}
 .control:first-of-type{border-top:0}
 .labelrow{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:8px}
 output{color:var(--muted);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:#d8e2ff}
+input[type=range]{width:100%;accent-color:#c084fc}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid2 button{width:100%}
-.status{padding:11px 13px;border-radius:12px;background:#20232a;color:#c7ccd6;font-size:12px;margin-top:12px;min-height:44px}
+.status{padding:11px 13px;border-radius:12px;background:rgba(24,18,72,.54);border:1px solid rgba(216,180,254,.28);color:#f5f3ff;font-size:12px;margin-top:12px;min-height:44px}
 .status.good{color:var(--good)}.status.warn{color:var(--warn)}
 .tips{color:var(--muted);font-size:12px;margin:13px 2px 0}
 .overlay-hidden{display:none!important}
-#tour{position:fixed;inset:0;z-index:50;background:#08090beF;display:none;align-items:center;justify-content:center;padding:18px}
-.tourbox{width:min(500px,100%);background:#1b1e24;border:1px solid #444a55;border-radius:22px;padding:22px;box-shadow:0 30px 90px #000}
+#tour{position:fixed;inset:0;z-index:50;background:rgba(14,11,46,.82);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px}
+.tourbox{width:min(500px,100%);background:linear-gradient(155deg,#1b2878 0%,#3730a3 46%,#6b21a8 100%);border:1px solid rgba(216,180,254,.44);border-radius:22px;padding:22px;box-shadow:0 28px 80px rgba(10,6,36,.58)}
 .tourtop,.tourbottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #tourCount{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.13em}
 #tourIcon{font-size:32px;margin:20px 0 10px}
 #tourTitle{font-size:23px;letter-spacing:-.03em;margin:0 0 9px}
-#tourText{color:#c3c8d2;min-height:100px;margin:0}
-.progress{height:4px;background:#363a43;border-radius:9px;margin:20px 0;overflow:hidden}
-#tourBar{height:100%;width:20%;background:var(--accent);transition:width .2s}
-.tourbottom button:last-child{background:var(--accent);color:var(--accentInk);border-color:var(--accent);font-weight:800}
-@media(max-width:780px){main{padding:15px 11px 30px}.workspace{grid-template-columns:1fr}.stage{aspect-ratio:4/3;min-height:250px;max-height:55vh}.introline{align-items:start}.badge{display:none}}
+#tourText{color:#ede9fe;min-height:100px;margin:0}
+.progress{height:4px;background:rgba(255,255,255,.22);border-radius:9px;margin:20px 0;overflow:hidden}
+#tourBar{height:100%;width:20%;background:var(--btnGrad);transition:width .2s}
+.tourbottom button:last-child{background:var(--btnGrad);color:#ffffff;border-color:#a855f7;font-weight:800}
+#libraryModal{position:fixed;inset:0;z-index:60;background:rgba(14,11,46,.84);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:14px}
+.libbox{width:min(940px,100%);max-height:92vh;display:flex;flex-direction:column;background:linear-gradient(155deg,#1b2878 0%,#3730a3 46%,#6b21a8 100%);border:1px solid rgba(216,180,254,.44);border-radius:22px;box-shadow:0 28px 90px rgba(10,6,36,.62);overflow:hidden}
+.libhead{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid rgba(216,180,254,.26);background:linear-gradient(90deg,rgba(29,40,120,.38),rgba(107,33,168,.35))}
+.libhead h2{margin:0;font-size:19px;letter-spacing:-.02em}
+.libhead p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.libbody{padding:16px 20px 22px;overflow-y:auto;display:grid;gap:16px}
+.searchbar{display:flex;gap:8px;flex-wrap:wrap}
+.searchbar input[type=search]{flex:1 1 240px;border:1px solid rgba(216,180,254,.42);background:rgba(20,16,64,.55);color:#fff;padding:12px 14px;border-radius:12px;font:inherit}
+.searchbar input[type=search]::placeholder{color:#ddd6fe}
+.searchbar input[type=search]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.searchmeta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}
+.searchtoggle{display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+.searchtoggle input{width:16px;height:16px;accent-color:#c084fc;margin:0}
+.catgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.catbtn{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:14px 10px;border-radius:16px;background:linear-gradient(155deg,rgba(37,99,235,.34),rgba(147,51,234,.34));border:1px solid rgba(216,180,254,.38);color:#fff;transition:transform .12s ease,border-color .15s ease}
+.catbtn:hover{transform:translateY(-2px);border-color:#fff}
+.catthumb{width:82px;height:82px;background:#ffffff;border-radius:12px;padding:6px;display:grid;place-items:center;overflow:hidden;box-shadow:0 6px 16px rgba(15,10,48,.3)}
+.catthumb img{width:100%;height:100%;object-fit:contain;display:block}
+.catthumb.collage{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;padding:4px}
+.cattitle{font-weight:750;font-size:14px;line-height:1.25}
+.catcount{font-size:11px;color:#ede9fe;background:rgba(20,16,64,.5);border:1px solid rgba(216,180,254,.3);border-radius:99px;padding:3px 9px}
+.reshead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.reshead h3{margin:0;font-size:16px}
+.secTitle{margin:6px 0 0;font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.tplgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.tplcard{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;background:linear-gradient(155deg,rgba(37,99,235,.26),rgba(126,34,206,.26));border:1px solid rgba(216,180,254,.3);color:#fff;text-align:left;cursor:pointer}
+.tplcard:hover{border-color:#fff;background:linear-gradient(155deg,rgba(37,99,235,.4),rgba(147,51,234,.4))}
+.tplimg{width:100%;aspect-ratio:1/1;background:#ffffff;border-radius:10px;padding:6px;display:grid;place-items:center;overflow:hidden}
+.tplimg img{width:100%;height:100%;object-fit:contain;display:block}
+.tplname{font-size:12px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tplsrc{font-size:10px;color:#ddd6fe}
+.libempty{padding:18px;border-radius:14px;background:rgba(20,16,64,.52);border:1px solid rgba(216,180,254,.28);font-size:13px;color:#ede9fe;text-align:center}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.chipbtn{padding:7px 12px;border-radius:99px;font-size:12px;background:rgba(49,34,116,.62);border:1px solid rgba(216,180,254,.36);color:#fff}
+.chipbtn.active{background:var(--btnGrad);color:#ffffff;border-color:#e9d5ff;font-weight:750}
+.chipbtn.playlist-chip{background:var(--btnGrad);color:#ffffff;border:1px solid #c084fc;font-weight:800;box-shadow:0 4px 14px rgba(147,51,234,.42)}
+.chipbtn.playlist-chip.active{border-color:#ffffff;box-shadow:0 0 0 2px rgba(237,233,254,.55),0 6px 18px rgba(147,51,234,.55)}
+.pl-form{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.pl-form input[type=text]{flex:1 1 200px;border:1px solid rgba(216,180,254,.42);background:rgba(20,16,64,.55);color:#fff;padding:10px 12px;border-radius:12px;font:inherit}
+.pl-form input[type=text]::placeholder{color:#ddd6fe}
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:8px}
+.pl-card{display:grid;gap:8px;padding:12px;border-radius:14px;background:linear-gradient(155deg,rgba(37,99,235,.32),rgba(147,51,234,.32));border:1px solid rgba(216,180,254,.36)}
+.pl-card.active{border-color:#ffffff;background:var(--btnGrad)}
+.pl-card-title{font-weight:800;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-card-sub{font-size:12px;color:#e9d5ff}
+.pl-actions{display:flex;gap:6px;flex-wrap:wrap}
+.pl-actions button{padding:6px 10px;font-size:12px;border-radius:10px}
+.pl-toast{font-size:12px;color:#a8e6c1;min-height:18px;margin-top:4px}
+@media(max-width:780px){main{padding:15px 11px 30px}.workspace{grid-template-columns:1fr}.stage{aspect-ratio:4/3;min-height:250px;max-height:55vh}.introline{align-items:start}.badge{display:none}.libbody{padding:12px}.catgrid{gap:8px}.catbtn{padding:10px 6px}.catthumb{width:54px;height:54px}.cattitle{font-size:12px}.catcount{font-size:10px;padding:2px 6px}}
 @media(min-width:781px){.stage{min-height:440px}}
 </style>
 </head>
 <body>
 <header class="top">
- <div class="brand"><span class="mark">T</span><span>TRACE <span style="font-weight:400;color:#9299a8">/ STUDIO</span></span></div>
- <div class="topright"><span class="badge">PRIVAT · OHNE WERBUNG</span><button id="help" type="button">Einführung</button></div>
+ <div class="brand"><span class="mark">T</span><span>TRACE <span style="font-weight:400;color:#d8b4fe">/ STUDIO</span></span></div>
+ <div class="topright"><span class="verbadge" id="appVersionBadge" title="Aktuelle Online-Version">v2.5.0</span><span class="badge">PRIVAT · OHNE WERBUNG</span><button id="help" type="button">Einführung</button></div>
 </header>
 <main>
  <div class="introline">
@@ -90,6 +205,11 @@ input[type=range]{width:100%;accent-color:#d8e2ff}
     <label class="filebtn" for="imageFile">＋ Vorlage wählen</label><input id="imageFile" type="file" accept="image/*">
     <button id="camera" class="primary" type="button">Kamera starten</button>
     <button id="switch" type="button" disabled>Kamera wechseln</button>
+    <button id="ourTemplates" type="button">Unsere Vorlagen</button>
+   </div>
+   <div class="previewcta">
+    <button id="musicBtn" type="button">♪ Musik zum Malen?</button>
+    <button id="audiobookBtn" type="button">🎧 Oder Hörspiele?</button>
    </div>
   </section>
   <aside class="side">
@@ -112,27 +232,166 @@ input[type=range]{width:100%;accent-color:#d8e2ff}
    </section>
   </aside>
  </div>
+ <footer class="appfoot" id="appVersionFoot">TRACE Studio · Version 2.5.0 · Stand: 18.12.2026</footer>
 </main>
 
 <div id="tour" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
  <div class="tourbox">
-  <div class="tourtop"><span id="tourCount">SCHRITT 1 VON 6</span><button id="skipTour" type="button">Überspringen</button></div>
+  <div class="tourtop"><span id="tourCount">SCHRITT 1 VON 9</span><button id="skipTour" type="button">Überspringen</button></div>
   <div id="tourIcon">✳</div><h2 id="tourTitle">Willkommen im Zeichenstudio</h2><p id="tourText"></p>
   <div class="progress"><div id="tourBar"></div></div>
   <div class="tourbottom"><button id="backTour" type="button" disabled>Zurück</button><button id="nextTour" type="button">Weiter</button></div>
  </div>
 </div>
-<script>
-'use strict';
+<div id="libraryModal" role="dialog" aria-modal="true" aria-labelledby="libTitle">
+ <div class="libbox">
+  <div class="libhead">
+   <div>
+    <h2 id="libTitle">Unsere Vorlagen</h2>
+    <p>1.000 integrierte Zeichenvorlagen in 9 Richtungen + direkte Web-Suche in TRACE</p>
+   </div>
+   <button id="closeLibrary" type="button">Schließen</button>
+  </div>
+  <div class="libbody">
+   <form class="searchbar" id="librarySearchForm">
+    <input id="librarySearch" type="search" maxlength="120" placeholder="Wunschmotiv suchen (z. B. „Katze liegt auf dem Rücken mit Wollknäuel“) …" aria-label="Vorlagen und Web-Suche">
+    <button id="librarySearchBtn" class="primary" type="submit">Suchen</button>
+   </form>
+   <div class="searchmeta">
+    <label class="searchtoggle"><input id="libraryDrawMode" type="checkbox" checked><span>Als Zeichenvorlage suchen (Skizzen &amp; Konturen bevorzugen)</span></label>
+    <span id="libraryHint">Kategorie wählen oder direkt oben suchen</span>
+   </div>
+   <div id="categoryView">
+    <div class="catgrid" id="categoryGrid"></div>
+   </div>
+   <div id="resultsView" style="display:none">
+    <div class="reshead">
+     <h3 id="resultsTitle">Ergebnisse</h3>
+     <button id="backToCategories" type="button">← Zurück zum 3×3-Feld</button>
+    </div>
+    <div id="resultsContent"></div>
+   </div>
+  </div>
+ </div>
+</div>
+<div id="musicModal" role="dialog" aria-modal="true" aria-labelledby="musicTitle">
+ <div class="musicbox">
+  <div class="libhead">
+   <div>
+    <h2 id="musicTitle">Musik zum Malen</h2>
+    <p>8 Musikrichtungen + jedes Lied in voller Originallänge</p>
+   </div>
+   <button id="closeMusic" type="button">Schließen</button>
+  </div>
+  <div class="musicbody">
+   <form class="searchbar" id="musicSearchForm">
+    <input id="musicSearch" type="search" maxlength="120" placeholder="Jedes Lied oder jede:n Sänger:in suchen (z. B. Queen, Taylor Swift, Apache 207) …" aria-label="Lied oder Künstler suchen">
+    <button id="musicSearchBtn" class="primary" type="submit">Suchen</button>
+   </form>
+   <div class="searchmeta">
+    <span id="musicSearchScope">Alle Musikrichtungen · Volle Originallänge</span>
+    <button id="musicBackGenres" type="button" style="display:none;padding:6px 11px;font-size:12px">← Alle 8 Musikrichtungen</button>
+   </div>
+   <div id="musicGenreView">
+    <div class="genregrid" id="musicGenreGrid"></div>
+    <div class="ambientbar">
+     <div class="secTitle">Oder Studio-Dauerklänge (endlos ohne Unterbrechung)</div>
+     <div class="musicgrid" id="musicGrid"></div>
+    </div>
+   </div>
+   <div id="musicResultsView" style="display:none">
+    <div class="reshead">
+     <h3 id="musicResultsTitle">Lieder</h3>
+    </div>
+    <div class="chiprow" id="musicArtistChips"></div>
+    <div id="musicPlaylistToast" class="pl-toast" aria-live="polite"></div>
+    <div id="musicPlaylistsView" style="display:none;margin-top:8px"></div>
+    <div id="musicStatus" class="libempty" style="margin-top:8px">Lieder werden geladen …</div>
+    <div class="songlist" id="musicTrackList" style="margin-top:8px"></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div id="studioPlayerDock" class="dock-hidden" role="region" aria-label="Musiksteuerung">
+ <div class="docktop">
+  <div id="ytFrameBox"><div id="ytHost"></div></div>
+  <div class="dockinfo">
+   <div class="playerinfo">
+    <div class="playernow" id="musicNowPlaying">Bereit – wähle eine Musikrichtung oder suche ein Lied.</div>
+    <span id="musicModeBadge" style="font-size:11px;color:#ddd6fe;flex-shrink:0"></span>
+   </div>
+   <div class="seekrow">
+    <span id="musicTimeCur">0:00</span>
+    <input id="musicSeek" type="range" min="0" max="100" value="0" aria-label="Liedposition">
+    <span id="musicTimeTotal">0:00</span>
+   </div>
+  </div>
+ </div>
+ <div class="musicctrl">
+  <button id="musicPrev" type="button" title="Vorheriges Lied" aria-label="Vorheriges Lied">⏮</button>
+  <button id="musicToggle" type="button">▶ Abspielen</button>
+  <button id="musicNext" type="button" title="Nächstes Lied" aria-label="Nächstes Lied">⏭</button>
+  <button id="musicRepeat" type="button" title="Lied wiederholen">↻ Wiederholen</button>
+  <label class="musicvol" for="musicVol"><span>Lautstärke</span><input id="musicVol" type="range" min="0" max="100" value="70"><output id="musicVolOut">70 %</output></label>
+  <button id="musicOpenMenu" type="button">🎵 Musik</button>
+  <button id="musicStopDock" type="button" title="Musik beenden" aria-label="Musik beenden">✕</button>
+ </div>
+</div>
+
+<div id="audiobookModal" role="dialog" aria-modal="true" aria-labelledby="abTitle">
+ <div class="musicbox">
+  <div class="libhead">
+   <div>
+    <h2 id="abTitle">Hörspiele &amp; Podcasts</h2>
+    <p id="abSubtitle">950 Exemplare · Harry Potter (alle 7 Teile, gelesen von Rufus Beck), Hörspiele &amp; Podcasts</p>
+   </div>
+   <button id="closeAudiobooks" type="button">Schließen</button>
+  </div>
+  <div class="musicbody">
+   <form class="searchbar" id="abSearchForm">
+    <input id="abSearch" type="search" maxlength="140" placeholder="Alles suchen: Harry Potter, Die drei ???, TKKG, Märchen, Mordlust, Podcast …" aria-label="Hörspiele und Podcasts suchen">
+    <button id="abSearchBtn" class="primary" type="submit">Suchen</button>
+   </form>
+   <div class="searchmeta">
+    <span id="abSearchScope">950 Hörspiele, Hörbücher &amp; Podcasts · Alle durchsuchbar</span>
+    <button id="abBackCategories" type="button" style="display:none;padding:6px 11px;font-size:12px">← Alle 9 Bereiche</button>
+   </div>
+   <div id="abCategoryView">
+    <div class="ab-catgrid" id="abCategoryGrid"></div>
+   </div>
+   <div id="abResultsView" style="display:none">
+    <div class="reshead">
+     <h3 id="abResultsTitle">Hörspiele</h3>
+    </div>
+    <div id="abPlayableWrap" style="margin-top:10px">
+     <div class="secTitle">Direkt anhören (volle Länge)</div>
+     <div id="abPlayStatus" class="libempty" style="margin-top:8px">Passende Hörspiele &amp; Podcasts werden geladen …</div>
+     <div class="songlist" id="abPlayableList" style="margin-top:8px"></div>
+    </div>
+    <div id="abCatalogWrap" style="margin-top:14px">
+     <div class="secTitle" id="abCatalogTitle">Katalog-Exemplare</div>
+     <div class="ab-itemgrid" id="abCatalogList"></div>
+     <button id="abLoadMoreBtn" type="button" style="display:none;margin-top:10px;width:100%">Weitere Exemplare laden</button>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<script type="module">
+import { CATEGORIES, ALL_TEMPLATES, searchLocalTemplates, svgToDataUrl } from './templates.js';
+import { AUDIOBOOK_CATEGORIES, ALL_AUDIOBOOKS, searchLocalAudiobooks } from './audiobooks.js';
+
 const $=id=>document.getElementById(id);
 const video=$('video'), overlay=$('overlay');
 let stream=null, facing='environment', imageUrl=null, locked=false;
 const sliders=['opacity','scale','rotate','xpos','ypos','bright'];
 function message(text,type=''){const el=$('status');el.textContent=text;el.className='status '+type;}
 const mangaExamples={
- portrait:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" fill="none" stroke="#18191d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M75 199c-12-79 18-145 105-153 94-8 124 54 108 157l-15 58H89z"/><path d="M104 174c0-63 28-105 76-108 50 0 78 43 78 109v61c0 61-36 107-78 107s-76-46-76-107z" fill="#fff"/><path d="M102 164c18-49 14-99 62-116-4 26-18 40-30 52 35-31 70-41 112-35-16 8-29 12-44 15 34 3 55 17 74 42-22-9-39-12-58-11 24 11 42 30 55 54-22-17-48-26-74-29-34-4-66 7-97 28z" fill="#fff"/><path d="M113 211c15-19 39-22 57-4-14 20-40 23-57 4zm77-4c18-18 42-15 57 4-17 19-43 16-57-4z" fill="#fff"/><ellipse cx="142" cy="210" rx="8" ry="12" fill="#18191d" stroke="none"/><ellipse cx="218" cy="210" rx="8" ry="12" fill="#18191d" stroke="none"/><path d="M126 184l-9-12m27 9-2-14m75 14 2-14m25 17 9-12M180 217l-6 28 12 2m-30 27c15 12 34 12 49 0M97 183l21 8m145-8-21 8M139 348l-5 37m87-37 5 37m-100 0h-34c-19 0-31 12-37 28m171-28h34c19 0 31 12 37 28M119 389c16-15 39-22 61-22s45 7 61 22"/></svg>`,
- eye:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 250" fill="none" stroke="#18191d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M56 100c54-59 110-77 154-72-38 12-63 29-78 48 73-40 151-33 233 27-66 70-155 91-231 46-28-17-54-33-78-49z" fill="#fff"/><path d="M94 111c40-47 83-61 116-56 34 5 61 26 81 57-43 43-91 59-137 49-24-5-44-22-60-50z" fill="#fff"/><ellipse cx="211" cy="118" rx="34" ry="45" fill="#fff"/><ellipse cx="211" cy="126" rx="18" ry="29" fill="#18191d"/><circle cx="221" cy="105" r="9" fill="#fff" stroke="none"/><circle cx="200" cy="137" r="4" fill="#fff" stroke="none"/><path d="M70 91l-19-20m43 2L83 48m47-1-3-31m42 14 5-24m191 68 20-18m-42 5 12-25m-46 13 3-29M99 171c42 38 86 55 131 51 41-3 81-22 122-59M110 91c54-48 109-65 164-51"/></svg>`,
- chibi:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400" fill="none" stroke="#18191d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M92 152c-18-46 0-105 66-111 72-7 91 45 70 115l-20 45H109z"/><path d="M104 131c0-47 23-76 56-76s56 29 56 76v39c0 48-25 79-56 79s-56-31-56-79z" fill="#fff"/><path d="M101 129c5-48 30-88 83-83 26 3 43 19 52 44-23-15-44-20-64-18 18 7 31 17 42 31-31-14-61-12-91 4-9 5-16 12-22 22z" fill="#fff"/><path d="M113 151c12-14 28-15 41-2-10 15-29 16-41 2zm46-2c13-13 29-12 41 2-12 14-31 13-41-2z" fill="#fff"/><ellipse cx="135" cy="151" rx="6" ry="9" fill="#18191d" stroke="none"/><ellipse cx="180" cy="151" rx="6" ry="9" fill="#18191d" stroke="none"/><path d="M151 172l-3 10 8 1m-15 13c8 7 17 7 25 0M105 233c-23 5-36 21-40 45l-8 57c-2 15 16 21 24 7l21-39 4 78h110l4-78 21 39c8 14 26 8 24-7l-8-57c-4-24-17-40-40-45-18 17-38 25-61 25s-43-8-61-25z" fill="#fff"/><path d="M111 250c13 11 30 16 49 16s36-5 49-16M124 381l-8 13m80-13 8 13"/></svg>`
+ portrait:(ALL_TEMPLATES.find(t=>t.id==='manga-1')||ALL_TEMPLATES[0]).svg,
+ eye:(ALL_TEMPLATES.find(t=>t.title.includes('Kampfaugen'))||ALL_TEMPLATES[0]).svg,
+ chibi:(ALL_TEMPLATES.find(t=>t.title.includes('Chibi'))||ALL_TEMPLATES[0]).svg
 };
 function paint(){
  const vals={opacity:+$('opacity').value,scale:+$('scale').value,rotate:+$('rotate').value,xpos:+$('xpos').value,ypos:+$('ypos').value,bright:+$('bright').value};
@@ -146,11 +405,15 @@ function setLocked(value){
  locked=value;sliders.forEach(id=>$(id).disabled=locked);
  $('lock').textContent=locked?'Vorlage entsperren':'Vorlage fixieren';
 }
-function loadTemplate(src,statusText,ownedUrl=null){
+function loadTemplate(src,statusText,ownedUrl=null,fallbackSrc=null){
  if(imageUrl)URL.revokeObjectURL(imageUrl);
  imageUrl=ownedUrl;
+ let triedFallback=false;
  overlay.onload=()=>{overlay.classList.remove('overlay-hidden');$('empty').style.display='none';$('fit').disabled=false;$('lock').disabled=false;setLocked(false);message(statusText,'good');paint();};
- overlay.onerror=()=>message('Die Vorlage konnte nicht geladen werden. Bitte wähle ein anderes Bild.','warn');
+ overlay.onerror=()=>{
+  if(fallbackSrc&&!triedFallback){triedFallback=true;overlay.src=fallbackSrc;return;}
+  message('Die Vorlage konnte nicht geladen werden. Bitte wähle ein anderes Bild.','warn');
+ };
  overlay.src=src;
 }
 sliders.forEach(id=>$(id).addEventListener('input',paint));
@@ -190,13 +453,379 @@ $('fit').addEventListener('click',()=>{ $('scale').value=100;$('xpos').value=0;$
 $('reset').addEventListener('click',()=>{ $('opacity').value=62;$('scale').value=100;$('rotate').value=0;$('xpos').value=0;$('ypos').value=0;$('bright').value=100;setLocked(false);paint();message('Einstellungen zurückgesetzt.');});
 $('lock').addEventListener('click',()=>{if(overlay.classList.contains('overlay-hidden'))return;setLocked(!locked);message(locked?'Vorlage fixiert. Du kannst jetzt abzeichnen.':'Vorlage entsperrt. Du kannst sie anpassen.', 'good');});
 $('clear').addEventListener('click',()=>{if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=null;overlay.removeAttribute('src');overlay.classList.add('overlay-hidden');$('empty').style.display='grid';$('imageFile').value='';$('sampleTemplate').value='';$('fit').disabled=true;$('lock').disabled=true;setLocked(false);message('Vorlage entfernt. Du kannst ein neues Bild auswählen.');});
+
+// Unsere Vorlagen (3x3 Kategorien + 1.000 Motive + integrierte Web-Suche)
+function closeLibrary(){$('libraryModal').style.display='none';}
+function showCategoryOverview(){
+ $('categoryView').style.display='block';
+ $('resultsView').style.display='none';
+ $('libraryHint').textContent='9 Richtungen · 1.000 Vorlagen · oder oben Wunschmotiv suchen';
+}
+function createTemplateCard(title,thumbUrl,subtitleText,stageUrl=thumbUrl,stageFallback=null){
+ const btn=document.createElement('button');
+ btn.type='button';
+ btn.className='tplcard';
+ const wrap=document.createElement('div');
+ wrap.className='tplimg';
+ const img=document.createElement('img');
+ img.loading='lazy';
+ img.referrerPolicy='no-referrer';
+ img.alt=title;
+ img.src=thumbUrl;
+ img.onerror=()=>{if(stageUrl&&img.src!==stageUrl)img.src=stageUrl;};
+ wrap.appendChild(img);
+ const nameEl=document.createElement('div');
+ nameEl.className='tplname';
+ nameEl.textContent=title;
+ btn.appendChild(wrap);
+ btn.appendChild(nameEl);
+ if(subtitleText){
+  const srcEl=document.createElement('div');
+  srcEl.className='tplsrc';
+  srcEl.textContent=subtitleText;
+  btn.appendChild(srcEl);
+ }
+ btn.addEventListener('click',()=>{
+  $('imageFile').value='';
+  $('sampleTemplate').value='';
+  loadTemplate(stageUrl,`Vorlage „${title}“ geladen. Du kannst sie jetzt anpassen oder abzeichnen.`,null,stageFallback);
+  closeLibrary();
+ });
+ return btn;
+}
+const FEATURED_CAT_ART={
+ haeuser:{title:'Japanischer Manga-Tempel & Bonsai',url:'/src/assets/images/cat_haeuser_manga_1797516376591.jpg'},
+ natur:{title:'Sakura-Kirschblüten & Bonsai (Manga-Stil)',url:'/src/assets/images/cat_natur_manga_1797516376380.jpg'},
+ 'suesse-tiere':{title:'Kawaii Manga-Kätzchen & Welpe',url:'/src/assets/images/cat_suesse_tiere_manga_1797516376688.jpg'},
+ lernen:{title:'Manga-Kopf & Augen Zeichen-Vorlage',url:'/src/assets/images/cat_lernen_manga_1797516377088.jpg'}
+};
+const categoryThumbBoxes=new Map();
+let categoryThumbsLoaded=false;
+async function hydrateCategoryThumbs(){
+ if(categoryThumbsLoaded)return;
+ try{
+  const res=await fetch('/api/category-thumbs');
+  const data=await res.json();
+  const thumbs=data&&data.thumbs?data.thumbs:{};
+  let loadedCount=0;
+  for(const cat of CATEGORIES){
+   const box=categoryThumbBoxes.get(cat.id);
+   const list=Array.isArray(thumbs[cat.id])?thumbs[cat.id]:[];
+   if(!box||!list.length)continue;
+   loadedCount++;
+   box.textContent='';
+   if(cat.id==='manga'&&list.length>=4){
+    box.className='catthumb collage';
+    list.slice(0,4).forEach((url,i)=>{
+     const im=document.createElement('img');
+     im.referrerPolicy='no-referrer';
+     im.alt=`${cat.name} ${i+1}`;
+     im.src=url;
+     im.onerror=()=>{im.src=svgToDataUrl((ALL_TEMPLATES.find(t=>t.id===`manga-${i+1}`)||cat).svg||cat.iconSvg);};
+     box.appendChild(im);
+    });
+   }else{
+    box.className='catthumb';
+    const im=document.createElement('img');
+    im.referrerPolicy='no-referrer';
+    im.alt=cat.name;
+    im.src=list[0];
+    im.onerror=()=>{im.src=svgToDataUrl(cat.iconSvg);};
+    box.appendChild(im);
+   }
+  }
+  if(loadedCount===CATEGORIES.length)categoryThumbsLoaded=true;
+ }catch{}
+}
+function renderCategoryGrid(){
+ const grid=$('categoryGrid');
+ grid.textContent='';
+ categoryThumbBoxes.clear();
+ for(const cat of CATEGORIES){
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='catbtn';
+  const thumb=document.createElement('div');
+  thumb.className='catthumb';
+  const img=document.createElement('img');
+  img.alt=cat.name;
+  img.src=svgToDataUrl(cat.iconSvg);
+  thumb.appendChild(img);
+  categoryThumbBoxes.set(cat.id,thumb);
+  const title=document.createElement('div');
+  title.className='cattitle';
+  title.textContent=cat.name;
+  const count=document.createElement('span');
+  count.className='catcount';
+  count.textContent=`${cat.count} Vorlagen`;
+  btn.appendChild(thumb);
+  btn.appendChild(title);
+  btn.appendChild(count);
+  btn.addEventListener('click',()=>openCategory(cat));
+  grid.appendChild(btn);
+ }
+ hydrateCategoryThumbs();
+}
+function openCategory(cat){
+ const items=ALL_TEMPLATES.filter(t=>t.categoryId===cat.id);
+ $('categoryView').style.display='none';
+ $('resultsView').style.display='block';
+ $('resultsTitle').textContent=`${cat.name} (${items.length} Studio-Vorlagen + echte Skizzen)`;
+ $('libraryHint').textContent=cat.subtitle;
+ const box=$('resultsContent');
+ box.textContent='';
+
+ // Themen-Auswahl-Chips (z. B. Alle Manga-Helden, Dragon Ball, Naruto, One Piece, Demon Slayer)
+ let activeQuery=cat.searchQuery;
+ let activeQueries=Array.isArray(cat.searchQueries)?cat.searchQueries:null;
+ let realOffset=0;
+ if(Array.isArray(cat.subTopics)&&cat.subTopics.length){
+  const chipRow=document.createElement('div');
+  chipRow.className='chiprow';
+  cat.subTopics.forEach((topic,idx)=>{
+   const cBtn=document.createElement('button');
+   cBtn.type='button';
+   cBtn.className='chipbtn'+(idx===0?' active':'');
+   cBtn.textContent=topic.label;
+   cBtn.addEventListener('click',()=>{
+    chipRow.querySelectorAll('.chipbtn').forEach(b=>b.classList.remove('active'));
+    cBtn.classList.add('active');
+    activeQueries=Array.isArray(topic.queries)?topic.queries:null;
+    activeQuery=topic.q||cat.searchQuery;
+    realOffset=0;
+    realGrid.textContent='';
+    loadRealBatch(false);
+   });
+   chipRow.appendChild(cBtn);
+  });
+  box.appendChild(chipRow);
+ }
+
+ const realTitle=document.createElement('div');
+ realTitle.className='secTitle';
+ realTitle.style.marginTop='10px';
+ realTitle.textContent=`Echte Zeichenvorlagen · ${cat.name}`;
+ box.appendChild(realTitle);
+
+ const realStatus=document.createElement('div');
+ realStatus.className='libempty';
+ realStatus.style.marginTop='8px';
+ realStatus.textContent='Echte Zeichenvorlagen werden geladen …';
+ box.appendChild(realStatus);
+
+ const realGrid=document.createElement('div');
+ realGrid.className='tplgrid';
+ realGrid.style.marginTop='8px';
+ box.appendChild(realGrid);
+
+ const moreRealBtn=document.createElement('button');
+ moreRealBtn.type='button';
+ moreRealBtn.style.marginTop='10px';
+ moreRealBtn.style.width='100%';
+ moreRealBtn.textContent='Mehr echte Vorlagen laden';
+
+ async function loadRealBatch(append){
+  if(!append){
+   realStatus.style.display='block';
+   realStatus.textContent='Echte Zeichenvorlagen werden geladen …';
+   moreRealBtn.remove();
+  }else{
+   moreRealBtn.disabled=true;
+   moreRealBtn.textContent='Weitere echte Vorlagen werden geladen …';
+  }
+  try{
+   let list=[];
+   let rawBatchCount=0;
+   if(activeQueries&&activeQueries.length){
+    const perOffset=Math.floor(realOffset/activeQueries.length);
+    const perLimit=Math.max(4,Math.floor(30/activeQueries.length));
+    const batches=await Promise.all(
+     activeQueries.map(qStr=>
+      fetch(`/api/search?q=${encodeURIComponent(qStr)}&mode=drawing&offset=${perOffset}`)
+       .then(r=>r.json())
+       .then(d=>Array.isArray(d.results)?d.results.slice(0,perLimit):[])
+       .catch(()=>[])
+     )
+    );
+    const maxLen=Math.max(...batches.map(b=>b.length),0);
+    for(let i=0;i<maxLen;i++){
+     for(const b of batches){
+      if(b[i])list.push(b[i]);
+     }
+    }
+    rawBatchCount=list.length;
+   }else{
+    const res=await fetch(`/api/search?q=${encodeURIComponent(activeQuery)}&mode=drawing&offset=${realOffset}`);
+    const data=await res.json();
+    list=Array.isArray(data.results)?data.results:[];
+    rawBatchCount=list.length;
+   }
+   if(!append&&!list.length){
+    realStatus.textContent='Gerade keine Online-Vorlagen gefunden – unten findest du die Offline Studio-Konturen.';
+    showOfflineSection();
+    return;
+   }
+   realStatus.style.display='none';
+   if(!append&&FEATURED_CAT_ART[cat.id]){
+    const feat=FEATURED_CAT_ART[cat.id];
+    realGrid.appendChild(createTemplateCard(feat.title,feat.url,'TRACE Manga-Studio',feat.url,feat.url));
+   }
+   for(const item of list){
+    const fullProxy=`/api/image-proxy?url=${encodeURIComponent(item.imageUrl)}`;
+    const thumbProxy=`/api/image-proxy?url=${encodeURIComponent(item.thumbUrl||item.imageUrl)}`;
+    realGrid.appendChild(createTemplateCard(item.title||cat.name,thumbProxy,item.source||'Zeichenvorlage',fullProxy,thumbProxy));
+   }
+   realOffset+=rawBatchCount;
+   if(rawBatchCount>=12&&realOffset<180){
+    moreRealBtn.disabled=false;
+    moreRealBtn.textContent=`Mehr echte Vorlagen laden (${realOffset} geladen)`;
+    if(!moreRealBtn.parentElement)realGrid.after(moreRealBtn);
+   }else{
+    moreRealBtn.remove();
+   }
+  }catch{
+   realStatus.style.display='block';
+   realStatus.textContent='Online-Vorlagen gerade nicht erreichbar – unten findest du die Offline Studio-Konturen.';
+   moreRealBtn.remove();
+   showOfflineSection();
+  }
+ }
+
+ // Offline Studio-Konturen nur bei Bedarf einblenden (Reserve-Motive)
+ const offlineWrap=document.createElement('div');
+ offlineWrap.style.marginTop='18px';
+ const toggleOfflineBtn=document.createElement('button');
+ toggleOfflineBtn.type='button';
+ toggleOfflineBtn.style.width='100%';
+ toggleOfflineBtn.textContent=`Offline Studio-Konturen einblenden (${items.length} Reserve-Motive)`;
+ offlineWrap.appendChild(toggleOfflineBtn);
+ box.appendChild(offlineWrap);
+
+ let offlineBuilt=false;
+ function showOfflineSection(){
+  if(offlineBuilt)return;
+  offlineBuilt=true;
+  toggleOfflineBtn.remove();
+  const studioTitle=document.createElement('div');
+  studioTitle.className='secTitle';
+  studioTitle.textContent=`Offline Studio-Konturen (${items.length} Reserve-Motive)`;
+  offlineWrap.appendChild(studioTitle);
+
+  const grid=document.createElement('div');
+  grid.className='tplgrid';
+  grid.style.marginTop='8px';
+  offlineWrap.appendChild(grid);
+  let shown=0;
+  const pageSize=36;
+  const moreBtn=document.createElement('button');
+  moreBtn.type='button';
+  moreBtn.style.marginTop='12px';
+  moreBtn.style.width='100%';
+  function appendChunk(){
+   const slice=items.slice(shown,shown+pageSize);
+   for(const tpl of slice){
+    grid.appendChild(createTemplateCard(tpl.title,svgToDataUrl(tpl.svg),tpl.categoryName));
+   }
+   shown+=slice.length;
+   if(shown<items.length){
+    moreBtn.textContent=`Weitere Studio-Konturen laden (${shown} von ${items.length})`;
+    if(!moreBtn.parentElement)offlineWrap.appendChild(moreBtn);
+   }else if(moreBtn.parentElement){
+    moreBtn.remove();
+   }
+  }
+  moreBtn.addEventListener('click',appendChunk);
+  appendChunk();
+ }
+ toggleOfflineBtn.addEventListener('click',showOfflineSection);
+
+ moreRealBtn.addEventListener('click',()=>loadRealBatch(true));
+ loadRealBatch(false);
+}
+async function runIntegratedSearch(rawQuery){
+ const q=rawQuery.trim();
+ if(!q){showCategoryOverview();return;}
+ $('categoryView').style.display='none';
+ $('resultsView').style.display='block';
+ $('resultsTitle').textContent=`Suche: „${q}“`;
+ $('libraryHint').textContent='Integrierte Suche in Studio-Vorlagen & Web-Bildern';
+ const box=$('resultsContent');
+ box.textContent='';
+
+ const localMatches=searchLocalTemplates(q);
+ const localTitle=document.createElement('div');
+ localTitle.className='secTitle';
+ localTitle.textContent=`Passende Studio-Vorlagen (${localMatches.length})`;
+ box.appendChild(localTitle);
+
+ if(localMatches.length){
+  const lGrid=document.createElement('div');
+  lGrid.className='tplgrid';
+  lGrid.style.marginTop='8px';
+  for(const tpl of localMatches){
+   lGrid.appendChild(createTemplateCard(tpl.title,svgToDataUrl(tpl.svg),tpl.categoryName));
+  }
+  box.appendChild(lGrid);
+ }else{
+  const none=document.createElement('div');
+  none.className='libempty';
+  none.style.marginTop='8px';
+  none.textContent='Kein direkter Treffer in den 1.000 Studio-Vorlagen – die integrierte Web-Suche sucht direkt weiter …';
+  box.appendChild(none);
+ }
+
+ const webTitle=document.createElement('div');
+ webTitle.className='secTitle';
+ webTitle.style.marginTop='16px';
+ webTitle.textContent='Integrierte Web-Suche (direkt in TRACE)';
+ box.appendChild(webTitle);
+
+ const webStatus=document.createElement('div');
+ webStatus.className='libempty';
+ webStatus.style.marginTop='8px';
+ webStatus.textContent='Suche im Web läuft …';
+ box.appendChild(webStatus);
+
+ try{
+  const mode=$('libraryDrawMode').checked?'drawing':'all';
+  const res=await fetch(`/api/search?q=${encodeURIComponent(q)}&mode=${mode}`);
+  const data=await res.json();
+  const items=Array.isArray(data.results)?data.results:[];
+  if(!items.length){
+   webStatus.textContent='Keine Web-Bilder gefunden. Versuche andere Begriffe oder schalte „Als Zeichenvorlage suchen“ um.';
+   return;
+  }
+  webStatus.remove();
+  const wGrid=document.createElement('div');
+  wGrid.className='tplgrid';
+  wGrid.style.marginTop='8px';
+  for(const item of items){
+   const fullProxy=`/api/image-proxy?url=${encodeURIComponent(item.imageUrl)}`;
+   const thumbProxy=`/api/image-proxy?url=${encodeURIComponent(item.thumbUrl||item.imageUrl)}`;
+   wGrid.appendChild(createTemplateCard(item.title||q,thumbProxy,item.source||'Websuche',fullProxy,thumbProxy));
+  }
+  box.appendChild(wGrid);
+ }catch{
+  webStatus.textContent='Web-Suche konnte gerade nicht erreicht werden. Du kannst aber alle 1.000 Studio-Vorlagen nutzen.';
+ }
+}
+renderCategoryGrid();
+$('ourTemplates').addEventListener('click',()=>{showCategoryOverview();hydrateCategoryThumbs();$('libraryModal').style.display='flex';});
+$('closeLibrary').addEventListener('click',closeLibrary);
+$('libraryModal').addEventListener('click',e=>{if(e.target===$('libraryModal'))closeLibrary();});
+$('backToCategories').addEventListener('click',()=>{$('librarySearch').value='';showCategoryOverview();});
+$('librarySearchForm').addEventListener('submit',e=>{e.preventDefault();runIntegratedSearch($('librarySearch').value);});
+
 const tourSteps=[
- ['✳','Willkommen im Zeichenstudio','Hier kannst du ein eigenes Bild als transparente Vorlage über das Live-Kamerabild legen und es auf Papier nachzeichnen. Das Design bleibt bewusst neutral: Im Mittelpunkt steht deine Zeichnung.'],
- ['▧','1. Vorlage wählen','Tippe auf „Vorlage wählen“ und suche ein Bild auf deinem iPad oder Handy aus. Sobald es geladen ist, siehst du es auf der Zeichenfläche.'],
- ['◉','2. Kamera starten','Tippe auf „Kamera starten“ und erlaube den Kamerazugriff. Wichtig: iPhone und iPad benötigen dafür normalerweise eine sichere HTTPS-Adresse. Eine lokal geöffnete HTML-Datei reicht oft nicht.'],
- ['◌','3. Vorlage ausrichten','Passe Deckkraft, Größe und Drehung an. Mit den Reglern „Waagerecht“ und „Senkrecht“ verschiebst du die Vorlage, bis sie genau über dem Papier liegt.'],
- ['▣','4. Fixieren','Wenn die Vorlage passt, tippe auf „Vorlage fixieren“. Die Regler werden gesperrt, damit du sie beim Zeichnen nicht versehentlich verstellst.'],
- ['✎','5. Zeichne los','Lege dein Gerät stabil über das Blatt und zeichne die sichtbaren Linien nach. Über „Einführung“ oben kannst du diese Erklärung jederzeit wiederholen.']
+ ['✳','Willkommen im TRACE Studio (v2.5.0)','Im blau-lila Zeichenstudio legst du eigene Bilder oder fertige Manga- und Zeichenvorlagen über dein Live-Kamerabild, um sie entspannt auf Papier nachzuzeichnen – inklusive Musik & Hörspielen in voller Länge.'],
+ ['▧','1. Vorlage wählen & suchen','Tippe auf „Vorlage wählen“ für eigene Fotos, nutze die Manga-Beispiele oder öffne „Unsere Vorlagen“ mit 9 Kategorien, 1.000 integrierten Studio-Motiven und direkter Web-Suche nach echten Zeichenvorlagen.'],
+ ['◉','2. Kamera starten & wechseln','Tippe auf „Kamera starten“ und erlaube den Kamerazugriff. Über „Kamera wechseln“ schaltest du zwischen Rück- und Frontkamera um (auf iPhone und iPad über HTTPS).'],
+ ['◌','3. Vorlage ausrichten','Passe Deckkraft, Größe, Drehung und Bildhelligkeit an. Mit „Waagerecht“ und „Senkrecht“ schiebst du das Motiv genau über dein Papier; „Einpassen“ und „Zurücksetzen“ helfen bei Korrekturen.'],
+ ['▣','4. Fixieren','Sitzt die Vorlage perfekt, tippe auf „Vorlage fixieren“. Dann sind alle Regler gesperrt, damit du beim Abzeichnen nichts versehentlich verschiebst.'],
+ ['♪','5. Musik zum Malen?','Unter der Zeichenfläche öffnest du mit „Musik zum Malen?“ 8 Musikrichtungen (z. B. Rockmusik, Pop & Charts, Hip-Hop & Rap, Anime & Manga OST, Lo-Fi & Chill, Klassik, Deutschpop und Elektro) sowie eine Suche für jedes Lied und jeden Künstler – in voller Originallänge.'],
+ ['♫','6. Künstler & Playlisten kombinieren','In jeder Musikrichtung findest du neben den Künstler-Buttons (z. B. Avril Lavigne, Harry Styles, Gigi D’Agostino) den blauen-lila Button „♫ Playlisten“. Aktiviere beides zusammen für Playlisten genau zu diesem Künstler, speichere Lieblingssongs mit „+“ in eigenen Playlisten oder starte endlose Studio-Dauerklänge.'],
+ ['🎧','7. Oder Hörspiele?','Direkt unter der Musik wartet „Oder Hörspiele?“ mit 950 Hörspielen, Hörbüchern und Podcasts – darunter exakt die 7 kompletten Harry-Potter-Teile (gelesen von Rufus Beck), Die drei ???, TKKG, Fünf Freunde, Märchen, Krimi, Fantasy und beliebte Podcasts samt Universalsuche.'],
+ ['✎','8. Zeichne los','Deine Musik oder dein Hörspiel läuft in der kompakten Leiste unten mit Vorspulen, Weiter, Wiederholen und Lautstärke einfach weiter. Über „Einführung“ oben kannst du diese Erklärung jederzeit wieder aufrufen.']
 ];
 let tourIndex=0;
 function renderTour(){const s=tourSteps[tourIndex];$('tourCount').textContent=`SCHRITT ${tourIndex+1} VON ${tourSteps.length}`;$('tourIcon').textContent=s[0];$('tourTitle').textContent=s[1];$('tourText').textContent=s[2];$('tourBar').style.width=((tourIndex+1)/tourSteps.length*100)+'%';$('backTour').disabled=tourIndex===0;$('nextTour').textContent=tourIndex===tourSteps.length-1?'Loslegen':'Weiter';}
@@ -207,7 +836,958 @@ $('skipTour').addEventListener('click',closeTour);
 $('backTour').addEventListener('click',()=>{if(tourIndex>0){tourIndex--;renderTour();}});
 $('nextTour').addEventListener('click',()=>{if(tourIndex<tourSteps.length-1){tourIndex++;renderTour();}else closeTour();});
 try{if(localStorage.getItem('traceStudioIntroSeen')!=='1')openTour();}catch(e){openTour();}
-window.addEventListener('pagehide',()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}});
+
+// Musik zum Malen (8 Musikrichtungen, echte Lieder in voller Originallänge + Studio-Dauerklänge)
+const MUSIC_GENRES=[
+ {id:'rock',icon:'🎸',title:'Rockmusik',desc:'Linkin Park, Queen, AC/DC, Avril Lavigne',placeholder:'In Rockmusik suchen (z. B. Queen, Linkin Park, Avril Lavigne, Metallica) …',artists:['Alle Rock-Hits','Linkin Park','Queen','AC/DC','Rammstein','Nirvana','Green Day','Avril Lavigne']},
+ {id:'pop',icon:'🎤',title:'Pop & Charts',desc:'Taylor Swift, Harry Styles, Billie Eilish',placeholder:'In Pop & Charts suchen (z. B. Taylor Swift, Harry Styles, Billie Eilish) …',artists:['Alle Pop-Hits','Taylor Swift','Billie Eilish','Dua Lipa','Ed Sheeran','The Weeknd','Bruno Mars','Harry Styles']},
+ {id:'hiphop',icon:'🎧',title:'Hip-Hop & Rap',desc:'Apache 207, Eminem, Cro, Sido',placeholder:'In Hip-Hop & Rap suchen (z. B. Apache 207, Eminem, Cro, Kendrick Lamar) …',artists:['Alle Rap-Hits','Apache 207','Eminem','CRO','Kendrick Lamar','Sido','Drake']},
+ {id:'anime',icon:'⚡',title:'Anime & Manga OST',desc:'Dragon Ball, Naruto, One Piece, Ghibli',placeholder:'In Anime & Manga suchen (z. B. Dragon Ball, Naruto, Demon Slayer, Joe Hisaishi) …',artists:['Alle Anime-Hits','Dragon Ball Z','Naruto Shippuden','One Piece','Demon Slayer','Joe Hisaishi','Jujutsu Kaisen']},
+ {id:'lofi',icon:'☕',title:'Lo-Fi & Chill',desc:'Lange Beats & Streams zum Zeichnen',placeholder:'In Lo-Fi & Chill suchen (z. B. Lofi Girl, Nujabes, Chillhop) …',artists:['Alle Lo-Fi Beats','Lofi Girl','Nujabes','Chillhop','Kupla','Jinsang']},
+ {id:'klassik',icon:'🎹',title:'Klassik & Klavier',desc:'Einaudi, Yiruma, Hans Zimmer, Mozart',placeholder:'In Klassik & Klavier suchen (z. B. Einaudi, Yiruma, Mozart, Beethoven) …',artists:['Alle Klassik-Hits','Ludovico Einaudi','Yiruma','Hans Zimmer','Wolfgang Amadeus Mozart','Ludwig van Beethoven']},
+ {id:'deutsch',icon:'🎶',title:'Deutschpop & Schlager',desc:'Ayliva, Mark Forster, Helene Fischer',placeholder:'In Deutschpop & Schlager suchen (z. B. Ayliva, Mark Forster, Helene Fischer, LEA) …',artists:['Alle Deutsch-Hits','AYLIVA','Mark Forster','Helene Fischer','Herbert Grönemeyer','LEA','Silbermond']},
+ {id:'elektro',icon:'✨',title:'Elektro & Dance',desc:'Avicii, David Guetta, Gigi D\'Agostino',placeholder:'In Elektro & Dance suchen (z. B. Avicii, David Guetta, Gigi D\'Agostino) …',artists:['Alle Elektro-Hits','Avicii','David Guetta','Daft Punk','Calvin Harris','Robin Schulz','Kygo','Gigi D\'Agostino']}
+];
+const AMBIENT_TRACKS=[
+ {id:'lofi',title:'Sanftes Klavier & Lo-Fi',desc:'Endlos ohne Unterbrechung',bpm:68,chords:[[261.63,329.63,392,493.88],[220,261.63,329.63,392],[174.61,220,261.63,329.63],[196,246.94,293.66,349.23]],melody:[523.25,587.33,659.25,523.25,493.88,440,392,440],rain:false,wave:'triangle'},
+ {id:'ghibli',title:'Anime-Abendstimmung',desc:'Endlos · Harfe & Celesta',bpm:76,chords:[[293.66,349.23,440,523.25],[261.63,329.63,392,493.88],[233.08,293.66,349.23,440],[220,261.63,329.63,392]],melody:[587.33,659.25,698.46,880,783.99,698.46,659.25,587.33],rain:false,wave:'sine'},
+ {id:'rain',title:'Fokus & Studio-Regen',desc:'Endlos · Regen & Klangflächen',bpm:54,chords:[[220,261.63,329.63,440],[174.61,220,261.63,349.23],[261.63,329.63,392,523.25],[196,246.94,293.66,392]],melody:[440,523.25,659.25,523.25],rain:true,wave:'sine'},
+ {id:'guitar',title:'Ruhige Akustik-Klänge',desc:'Endlos · Weiche Saiten',bpm:72,chords:[[196,246.94,293.66,392],[164.81,196,246.94,329.63],[130.81,196,246.94,293.66],[146.83,220,293.66,369.99]],melody:[392,493.88,587.33,493.88,392,329.63,293.66,329.63],rain:false,wave:'triangle'}
+];
+
+let activeGenre=null,musicQueue=[],currentSongIndex=-1,repeatSong=false;
+let audioCtx=null,masterGain=null,musicFilter=null,rainNode=null,ambientTimer=null,ambientPlaying=false,activeAmbientId='lofi',ambientStep=0,playerMode='none';
+let ytPlayer=null,ytReady=false,ytState=-1,pendingVideoId=null,progressTimer=null,seeking=false;
+const failedVideoIds=new Set();
+
+function getVolume(){return Math.max(0,Math.min(100,+$('musicVol').value));}
+function formatClock(sec){
+ const s=Math.max(0,Math.floor(sec||0));
+ const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),r=s%60;
+ const pad=n=>n<10?'0'+n:''+n;
+ return h>0?`${h}:${pad(m)}:${pad(r)}`:`${m}:${pad(r)}`;
+}
+function syncDockVisibility(){
+ const musicOpen=$('musicModal').style.display==='flex';
+ const abOpen=$('audiobookModal').style.display==='flex';
+ const modalOpen=musicOpen||abOpen;
+ const show=modalOpen||playerMode!=='none';
+ const dock=$('studioPlayerDock');
+ dock.classList.toggle('dock-open',show);
+ dock.classList.toggle('dock-hidden',!show);
+ document.body.classList.toggle('has-music-dock',!modalOpen&&playerMode!=='none');
+ $('musicOpenMenu').style.display=modalOpen?'none':'inline-flex';
+}
+function startProgressLoop(){
+ if(progressTimer)return;
+ progressTimer=setInterval(()=>{
+  if(playerMode!=='song'||!ytPlayer||!ytReady||seeking)return;
+  try{
+   const cur=ytPlayer.getCurrentTime?.()||0;
+   const dur=ytPlayer.getDuration?.()||0;
+   $('musicTimeCur').textContent=formatClock(cur);
+   if(dur>0){
+    $('musicTimeTotal').textContent=formatClock(dur);
+    $('musicSeek').max=Math.floor(dur);
+    $('musicSeek').value=Math.floor(cur);
+   }else{
+    const song=musicQueue[currentSongIndex];
+    $('musicTimeTotal').textContent=song?.duration||'LIVE';
+   }
+  }catch{}
+ },500);
+}
+function stopProgressLoop(){
+ if(progressTimer){clearInterval(progressTimer);progressTimer=null;}
+}
+
+function initYouTubeApi(){
+ if(window.YT&&window.YT.Player){createYtPlayer();return;}
+ if(document.getElementById('ytIframeApiScript'))return;
+ window.onYouTubeIframeAPIReady=()=>{createYtPlayer();};
+ const s=document.createElement('script');
+ s.id='ytIframeApiScript';
+ s.src='https://www.youtube.com/iframe_api';
+ s.async=true;
+ document.head.appendChild(s);
+}
+function createYtPlayer(){
+ if(ytPlayer||!window.YT?.Player)return;
+ ytPlayer=new window.YT.Player('ytHost',{
+  width:'84',
+  height:'48',
+  playerVars:{autoplay:0,controls:0,modestbranding:1,rel:0,playsinline:1,fs:0,iv_load_policy:3},
+  events:{
+   onReady:()=>{
+    ytReady=true;
+    ytPlayer.setVolume(getVolume());
+    if(pendingVideoId){
+     const vid=pendingVideoId;
+     pendingVideoId=null;
+     ytPlayer.loadVideoById(vid);
+     startProgressLoop();
+    }
+   },
+   onStateChange:e=>{
+    ytState=e.data;
+    if(e.data===window.YT.PlayerState.PLAYING){
+     startProgressLoop();
+    }else if(e.data===window.YT.PlayerState.ENDED&&playerMode==='song'){
+     if(repeatSong){ytPlayer.seekTo(0,true);ytPlayer.playVideo();}
+     else if(musicQueue.length>1){playSongAt(currentSongIndex+1);}
+    }
+    updateMusicPlayerUi();
+   },
+   onError:()=>{
+    if(playerMode!=='song')return;
+    const song=musicQueue[currentSongIndex];
+    if(song)failedVideoIds.add(song.videoId);
+    handleTrackPlaybackError(song);
+   }
+  }
+ });
+}
+async function handleTrackPlaybackError(song){
+ if(song&&!song._triedAlt){
+  song._triedAlt=true;
+  try{
+   const res=await fetch(`/api/music-search?q=${encodeURIComponent(song.title+' lyrics audio')}`);
+   const data=await res.json();
+   const alt=(data.tracks||[]).find(t=>t.videoId&&!failedVideoIds.has(t.videoId));
+   if(alt&&musicQueue[currentSongIndex]?.id===song.id){
+    musicQueue[currentSongIndex]={...alt,_triedAlt:true};
+    if(ytReady)ytPlayer.loadVideoById(alt.videoId);
+    updateMusicPlayerUi();
+    return;
+   }
+  }catch{}
+ }
+ if(musicQueue.length>1)playSongAt(currentSongIndex+1);
+}
+
+function ensureAudio(){
+ if(!audioCtx){
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return false;
+  audioCtx=new Ctx();
+  masterGain=audioCtx.createGain();
+  masterGain.gain.value=(getVolume()/100)*0.45;
+  musicFilter=audioCtx.createBiquadFilter();
+  musicFilter.type='lowpass';
+  musicFilter.frequency.value=1450;
+  musicFilter.connect(masterGain);
+  masterGain.connect(audioCtx.destination);
+ }
+ if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+ return true;
+}
+function playSoftTone(freq,dur,gainVal,type,delaySec=0){
+ if(!audioCtx||!musicFilter)return;
+ const now=audioCtx.currentTime+delaySec;
+ const osc=audioCtx.createOscillator();
+ const g=audioCtx.createGain();
+ osc.type=type;
+ osc.frequency.setValueAtTime(freq,now);
+ g.gain.setValueAtTime(0.0001,now);
+ g.gain.linearRampToValueAtTime(gainVal,now+0.08);
+ g.gain.exponentialRampToValueAtTime(0.0001,now+dur);
+ osc.connect(g);
+ g.connect(musicFilter);
+ osc.start(now);
+ osc.stop(now+dur+0.05);
+}
+function setRainActive(on){
+ if(rainNode){try{rainNode.src.stop();rainNode.src.disconnect();rainNode.gain.disconnect();}catch{}rainNode=null;}
+ if(!on||!audioCtx||!masterGain)return;
+ const len=audioCtx.sampleRate*3;
+ const buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+ const ch=buf.getChannelData(0);
+ let last=0;
+ for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+0.03*w)/1.03;ch[i]=last*2.2;}
+ const src=audioCtx.createBufferSource();
+ src.buffer=buf;src.loop=true;
+ const lp=audioCtx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;
+ const rg=audioCtx.createGain();rg.gain.value=0.14;
+ src.connect(lp);lp.connect(rg);rg.connect(masterGain);
+ src.start();
+ rainNode={src,gain:rg};
+}
+function stopAmbient(update=true){
+ ambientPlaying=false;
+ if(ambientTimer){clearInterval(ambientTimer);ambientTimer=null;}
+ setRainActive(false);
+ if(update)updateMusicPlayerUi();
+}
+function scheduleAmbientTick(){
+ if(!ambientPlaying)return;
+ const track=AMBIENT_TRACKS.find(t=>t.id===activeAmbientId)||AMBIENT_TRACKS[0];
+ const beatSec=60/track.bpm;
+ const chord=track.chords[Math.floor(ambientStep/4)%track.chords.length];
+ if(ambientStep%4===0)chord.forEach((f,i)=>playSoftTone(f,beatSec*3.6,0.09,track.wave,i*0.05));
+ const note=track.melody[ambientStep%track.melody.length];
+ if(ambientStep%2===0||track.id==='ghibli'||track.id==='guitar')playSoftTone(note,beatSec*1.8,0.075,'sine',0.02);
+ ambientStep++;
+}
+function startAmbient(trackId=activeAmbientId){
+ if(!ensureAudio())return;
+ if(ytReady&&ytPlayer?.pauseVideo){try{ytPlayer.pauseVideo();}catch{}}
+ stopProgressLoop();
+ stopAmbient(false);
+ activeAmbientId=trackId;
+ playerMode='ambient';
+ ambientPlaying=true;
+ ambientStep=0;
+ const track=AMBIENT_TRACKS.find(t=>t.id===activeAmbientId)||AMBIENT_TRACKS[0];
+ setRainActive(track.rain);
+ scheduleAmbientTick();
+ ambientTimer=setInterval(scheduleAmbientTick,Math.round((60/track.bpm)*1000));
+ $('musicTimeCur').textContent='∞';
+ $('musicTimeTotal').textContent='Endlos';
+ $('musicSeek').value=0;
+ updateMusicPlayerUi();
+}
+
+function playSongAt(idx){
+ if(!musicQueue.length)return;
+ const safeIdx=((idx%musicQueue.length)+musicQueue.length)%musicQueue.length;
+ currentSongIndex=safeIdx;
+ const song=musicQueue[safeIdx];
+ stopAmbient(false);
+ playerMode='song';
+ $('musicTimeCur').textContent='0:00';
+ $('musicTimeTotal').textContent=song.duration||'--:--';
+ $('musicSeek').value=0;
+ initYouTubeApi();
+ if(ytReady&&ytPlayer){
+  ytPlayer.setVolume(getVolume());
+  ytPlayer.loadVideoById(song.videoId);
+  ytState=1;
+  startProgressLoop();
+ }else{
+  pendingVideoId=song.videoId;
+ }
+ updateMusicPlayerUi();
+}
+
+function updateMusicPlayerUi(){
+ const isSong=playerMode==='song'&&musicQueue[currentSongIndex];
+ const song=isSong?musicQueue[currentSongIndex]:null;
+ const ytIsPlaying=isSong&&(ytState===1||ytState===3);
+ const isPlaying=isSong?ytIsPlaying:ambientPlaying;
+ $('musicToggle').textContent=isPlaying?'⏸ Pause':'▶ Abspielen';
+ $('musicRepeat').classList.toggle('active',repeatSong);
+ if(song){
+  $('musicNowPlaying').textContent=`${song.title} · ${song.artist}`;
+  $('musicModeBadge').textContent=isPlaying?'Volle Länge · Auto-Weiter':'Pausiert';
+  $('musicBtn').textContent=isPlaying?`♪ Läuft: ${song.title}`:'♪ Musik zum Malen?';
+ }else if(playerMode==='ambient'){
+  const amb=AMBIENT_TRACKS.find(t=>t.id===activeAmbientId)||AMBIENT_TRACKS[0];
+  $('musicNowPlaying').textContent=amb.title;
+  $('musicModeBadge').textContent=isPlaying?'Studio-Dauerklang':'Pausiert';
+  $('musicBtn').textContent=isPlaying?`♪ Läuft: ${amb.title}`:'♪ Musik zum Malen?';
+ }else{
+  $('musicNowPlaying').textContent='Bereit – wähle eine Musikrichtung oder suche ein Lied.';
+  $('musicModeBadge').textContent='Volle Länge';
+  $('musicBtn').textContent='♪ Musik zum Malen?';
+ }
+ document.querySelectorAll('.trackbtn').forEach(b=>b.classList.toggle('active',playerMode==='ambient'&&ambientPlaying&&b.dataset.track===activeAmbientId));
+ document.querySelectorAll('.songrow').forEach((row,i)=>{
+  const active=isSong&&musicQueue[i]&&musicQueue[i].videoId===song.videoId;
+  row.classList.toggle('active',!!active);
+  const badge=row.querySelector('.songplay');
+  if(badge)badge.textContent=active&&ytIsPlaying?'❚❚ Läuft':'▶ Anhören';
+ });
+ syncDockVisibility();
+}
+
+function showGenreOverview(){
+ activeGenre=null;
+ playlistModeActive=false;
+ selectedArtistFilter='';
+ $('musicGenreView').style.display='block';
+ $('musicResultsView').style.display='none';
+ $('musicBackGenres').style.display='none';
+ $('musicSearch').value='';
+ $('musicSearch').placeholder='Jedes Lied oder jede:n Sänger:in suchen (z. B. Queen, Taylor Swift, Apache 207) …';
+ $('musicSearchScope').textContent='Alle 8 Musikrichtungen · Volle Originallänge';
+}
+
+const PLAYLIST_STORAGE_KEY='traceStudioPlaylists_v1';
+let userPlaylists=[];
+try{
+ const savedPl=JSON.parse(localStorage.getItem(PLAYLIST_STORAGE_KEY)||'[]');
+ if(Array.isArray(savedPl))userPlaylists=savedPl;
+}catch{userPlaylists=[];}
+let activePlaylistByGenre={};
+let viewingPlaylistId=null;
+let playlistModeActive=false;
+let selectedArtistFilter='';
+let toastTimer=null;
+function saveUserPlaylists(){
+ try{localStorage.setItem(PLAYLIST_STORAGE_KEY,JSON.stringify(userPlaylists));}catch{}
+}
+function showPlaylistToast(msg){
+ const el=$('musicPlaylistToast');
+ if(!el)return;
+ el.textContent=msg;
+ if(toastTimer)clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>{if(el.textContent===msg)el.textContent='';},2800);
+}
+function getPlaylistsForGenre(genreId){
+ return userPlaylists.filter(p=>p.genreId===genreId);
+}
+function ensureActivePlaylist(genre){
+ const list=getPlaylistsForGenre(genre.id);
+ const pickedId=activePlaylistByGenre[genre.id];
+ let pl=list.find(p=>p.id===pickedId)||list[0];
+ if(!pl){
+  pl={id:`pl-${Date.now()}-${Math.floor(Math.random()*1000)}`,genreId:genre.id,name:`Meine ${genre.title}-Playlist`,tracks:[]};
+  userPlaylists.unshift(pl);
+  saveUserPlaylists();
+ }
+ activePlaylistByGenre[genre.id]=pl.id;
+ return pl;
+}
+function isSongInActiveGenrePlaylist(videoId){
+ if(!activeGenre||!videoId)return false;
+ const list=getPlaylistsForGenre(activeGenre.id);
+ const target=list.find(p=>p.id===activePlaylistByGenre[activeGenre.id])||list[0];
+ return !!target&&target.tracks.some(t=>t.videoId===videoId);
+}
+function toggleSongInPlaylist(song,btnEl){
+ if(!activeGenre||!song?.videoId)return;
+ const pl=ensureActivePlaylist(activeGenre);
+ const idx=pl.tracks.findIndex(t=>t.videoId===song.videoId);
+ if(idx>=0){
+  pl.tracks.splice(idx,1);
+  saveUserPlaylists();
+  if(btnEl){btnEl.textContent='+';btnEl.classList.remove('saved');btnEl.title=`Zur Playlist „${pl.name}“ hinzufügen`;}
+  showPlaylistToast(`Aus „${pl.name}“ entfernt.`);
+ }else{
+  pl.tracks.push({id:song.id,videoId:song.videoId,title:song.title,artist:song.artist,duration:song.duration,coverUrl:song.coverUrl});
+  saveUserPlaylists();
+  if(btnEl){btnEl.textContent='✓';btnEl.classList.add('saved');btnEl.title=`In „${pl.name}“ gespeichert (klicken zum Entfernen)`;}
+  showPlaylistToast(`In „${pl.name}“ gespeichert!`);
+ }
+}
+
+function renderMusicTracksList(tracks,opts={}){
+ const listEl=$('musicTrackList');
+ listEl.textContent='';
+ const removeFromPl=opts.removeFromPlaylist||null;
+ tracks.forEach((song,idx)=>{
+  const row=document.createElement('div');
+  row.className='songrow';
+  const mainBtn=document.createElement('button');
+  mainBtn.type='button';
+  mainBtn.className='songmain';
+  const img=document.createElement('img');
+  img.className='songcover';
+  img.loading='lazy';
+  img.referrerPolicy='no-referrer';
+  img.alt=song.title;
+  img.src=song.coverUrl?`/api/image-proxy?url=${encodeURIComponent(song.coverUrl)}`:'';
+  const meta=document.createElement('div');
+  meta.className='songmeta';
+  const t=document.createElement('div');t.className='songtitle';t.textContent=song.title;
+  const a=document.createElement('div');a.className='songartist';a.textContent=song.artist;
+  meta.appendChild(t);meta.appendChild(a);
+  const right=document.createElement('div');
+  right.className='songright';
+  const durBadge=document.createElement('span');
+  durBadge.className='songdur';
+  durBadge.textContent=song.duration||'Volle Länge';
+  const playBadge=document.createElement('span');
+  playBadge.className='songplay';
+  playBadge.textContent='▶ Anhören';
+  right.appendChild(durBadge);right.appendChild(playBadge);
+  mainBtn.appendChild(img);mainBtn.appendChild(meta);mainBtn.appendChild(right);
+  mainBtn.addEventListener('click',()=>{
+   musicQueue=tracks;
+   playSongAt(idx);
+  });
+  row.appendChild(mainBtn);
+  if(removeFromPl){
+   const delBtn=document.createElement('button');
+   delBtn.type='button';
+   delBtn.className='songadd';
+   delBtn.textContent='✕';
+   delBtn.title='Aus Playlist entfernen';
+   delBtn.addEventListener('click',e=>{
+    e.stopPropagation();
+    const pos=removeFromPl.tracks.findIndex(x=>x.videoId===song.videoId);
+    if(pos>=0){
+     removeFromPl.tracks.splice(pos,1);
+     saveUserPlaylists();
+     openGenrePlaylistsView(activeGenre,removeFromPl.id);
+    }
+   });
+   row.appendChild(delBtn);
+  }else if(activeGenre){
+   const addBtn=document.createElement('button');
+   addBtn.type='button';
+   addBtn.className='songadd';
+   const saved=isSongInActiveGenrePlaylist(song.videoId);
+   addBtn.textContent=saved?'✓':'+';
+   if(saved)addBtn.classList.add('saved');
+   addBtn.title=saved?'In deiner Playlist gespeichert (klicken zum Entfernen)':'Zur Playlist hinzufügen';
+   addBtn.addEventListener('click',e=>{
+    e.stopPropagation();
+    toggleSongInPlaylist(song,addBtn);
+   });
+   row.appendChild(addBtn);
+  }
+  listEl.appendChild(row);
+ });
+ updateMusicPlayerUi();
+}
+
+function syncGenreChipStates(chipsContainer){
+ if(!chipsContainer)return;
+ chipsContainer.querySelectorAll('.chipbtn').forEach(btn=>{
+  if(btn.classList.contains('playlist-chip')){
+   btn.classList.toggle('active',playlistModeActive);
+   btn.setAttribute('aria-pressed',playlistModeActive?'true':'false');
+  }else{
+   const artistVal=btn.dataset.artist||'';
+   btn.classList.toggle('active',artistVal===selectedArtistFilter);
+  }
+ });
+}
+
+async function openGenrePlaylistsView(genre,openPlId=null,artistFilter=selectedArtistFilter){
+ activeGenre=genre;
+ playlistModeActive=true;
+ selectedArtistFilter=(artistFilter||'').trim();
+ viewingPlaylistId=openPlId;
+ syncGenreChipStates($('musicArtistChips'));
+ $('musicGenreView').style.display='none';
+ $('musicResultsView').style.display='block';
+ $('musicBackGenres').style.display='inline-flex';
+ const plView=$('musicPlaylistsView');
+ const statusEl=$('musicStatus');
+ const listEl=$('musicTrackList');
+ plView.style.display='block';
+ plView.textContent='';
+ listEl.textContent='';
+
+ const hasArtist=!!selectedArtistFilter;
+ const labelBase=hasArtist?selectedArtistFilter:genre.title;
+ $('musicResultsTitle').textContent=hasArtist
+  ?`${selectedArtistFilter} · Playlisten`
+  :`${genre.title} · Playlisten`;
+ $('musicSearchScope').textContent=hasArtist
+  ?`Kombi aktiv: ${selectedArtistFilter} + Playlisten · Volle Originallänge`
+  :`Playlisten-Modus: ${genre.title} · Tippe auch eine:n Künstler:in an!`;
+
+ const ownHeading=document.createElement('div');
+ ownHeading.className='secTitle';
+ ownHeading.textContent=`Eigene ${labelBase}-Playlisten`;
+ plView.appendChild(ownHeading);
+
+ const form=document.createElement('form');
+ form.className='pl-form';
+ const input=document.createElement('input');
+ input.type='text';
+ input.maxLength=60;
+ input.placeholder=`Neue Playlist erstellen (z. B. „${labelBase} zum Malen“) …`;
+ input.setAttribute('aria-label','Name der neuen Playlist');
+ const createBtn=document.createElement('button');
+ createBtn.type='submit';
+ createBtn.className='primary';
+ createBtn.textContent='+ Playlist erstellen';
+ form.appendChild(input);form.appendChild(createBtn);
+ form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=input.value.trim();
+  if(!name)return;
+  const newPl={id:`pl-${Date.now()}-${Math.floor(Math.random()*1000)}`,genreId:genre.id,name,tracks:[]};
+  userPlaylists.unshift(newPl);
+  activePlaylistByGenre[genre.id]=newPl.id;
+  saveUserPlaylists();
+  showPlaylistToast(`Playlist „${name}“ erstellt!`);
+  openGenrePlaylistsView(genre,newPl.id,selectedArtistFilter);
+ });
+ plView.appendChild(form);
+
+ const allGenrePls=getPlaylistsForGenre(genre.id);
+ const qArtist=selectedArtistFilter.toLowerCase();
+ const genrePls=hasArtist
+  ?allGenrePls.filter(p=>p.name.toLowerCase().includes(qArtist)||p.tracks.some(t=>`${t.title} ${t.artist}`.toLowerCase().includes(qArtist)))
+  :allGenrePls;
+ if(genrePls.length){
+  const grid=document.createElement('div');
+  grid.className='pl-grid';
+  for(const pl of genrePls){
+   const card=document.createElement('div');
+   card.className='pl-card'+(pl.id===viewingPlaylistId?' active':'');
+   const t=document.createElement('div');t.className='pl-card-title';t.textContent=pl.name;
+   const s=document.createElement('div');s.className='pl-card-sub';s.textContent=`${pl.tracks.length} ${pl.tracks.length===1?'Lied':'Lieder'}`;
+   const acts=document.createElement('div');acts.className='pl-actions';
+   const playBtn=document.createElement('button');
+   playBtn.type='button';playBtn.textContent='▶ Abspielen';playBtn.disabled=!pl.tracks.length;
+   playBtn.addEventListener('click',()=>{
+    activePlaylistByGenre[genre.id]=pl.id;
+    musicQueue=pl.tracks.slice();
+    playSongAt(0);
+   });
+   const openBtn=document.createElement('button');
+   openBtn.type='button';openBtn.textContent=pl.id===viewingPlaylistId?'Geöffnet':'Öffnen';
+   openBtn.addEventListener('click',()=>{
+    activePlaylistByGenre[genre.id]=pl.id;
+    openGenrePlaylistsView(genre,pl.id,selectedArtistFilter);
+   });
+   const delBtn=document.createElement('button');
+   delBtn.type='button';delBtn.textContent='✕';delBtn.title='Playlist löschen';
+   delBtn.addEventListener('click',()=>{
+    userPlaylists=userPlaylists.filter(x=>x.id!==pl.id);
+    if(activePlaylistByGenre[genre.id]===pl.id)delete activePlaylistByGenre[genre.id];
+    saveUserPlaylists();
+    showPlaylistToast(`Playlist „${pl.name}“ gelöscht.`);
+    openGenrePlaylistsView(genre,null,selectedArtistFilter);
+   });
+   acts.appendChild(playBtn);acts.appendChild(openBtn);acts.appendChild(delBtn);
+   card.appendChild(t);card.appendChild(s);card.appendChild(acts);
+   grid.appendChild(card);
+  }
+  plView.appendChild(grid);
+
+  const selectedPl=genrePls.find(p=>p.id===viewingPlaylistId);
+  if(selectedPl){
+   const selHead=document.createElement('div');
+   selHead.className='secTitle';
+   selHead.style.marginTop='14px';
+   selHead.textContent=`Lieder in „${selectedPl.name}“ (${selectedPl.tracks.length})`;
+   plView.appendChild(selHead);
+   if(selectedPl.tracks.length){
+    statusEl.style.display='none';
+    renderMusicTracksList(selectedPl.tracks,{removeFromPlaylist:selectedPl});
+    return;
+   }
+   statusEl.style.display='block';
+   statusEl.textContent='Diese Playlist ist noch leer. Tippe bei einem Lied in der Liste auf „+“, um es hier zu speichern.';
+   return;
+  }
+ }else{
+  const hint=document.createElement('div');
+  hint.className='libempty';
+  hint.textContent=hasArtist
+   ?`Noch keine eigene ${selectedArtistFilter}-Playlist. Unten findest du sofort fertige ${selectedArtistFilter}-Playlisten & Mixe!`
+   :'Noch keine eigene Playlist. Erstelle oben eine oder tippe bei einem Lied auf „+“.';
+  plView.appendChild(hint);
+ }
+
+ const mixHead=document.createElement('div');
+ mixHead.className='secTitle';
+ mixHead.style.marginTop='14px';
+ mixHead.textContent=`Fertige ${labelBase}-Playlisten & Mixe (volle Länge)`;
+ plView.appendChild(mixHead);
+
+ statusEl.style.display='block';
+ statusEl.textContent=`${labelBase}-Playlisten & Mixe werden geladen …`;
+ try{
+  const mixQuery=hasArtist?`${selectedArtistFilter} playlist mix full`:`${genre.title} playlist mix full`;
+  const res=await fetch(`/api/music-search?q=${encodeURIComponent(mixQuery)}&genre=${encodeURIComponent(genre.id)}`);
+  const data=await res.json();
+  const tracks=Array.isArray(data.tracks)?data.tracks:[];
+  if(!tracks.length){
+   statusEl.textContent='Gerade keine fertigen Mixe gefunden – du kannst jederzeit oben deine eigene Playlist erstellen.';
+   return;
+  }
+  statusEl.style.display='none';
+  renderMusicTracksList(tracks);
+ }catch{
+  statusEl.textContent='Playlisten gerade nicht erreichbar. Deine eigenen Playlisten bleiben aber jederzeit verfügbar.';
+ }
+}
+
+async function loadMusicResults(query,genreObj=activeGenre){
+ $('musicGenreView').style.display='none';
+ $('musicResultsView').style.display='block';
+ $('musicBackGenres').style.display='inline-flex';
+ $('musicPlaylistsView').style.display='none';
+ viewingPlaylistId=null;
+ playlistModeActive=false;
+ syncGenreChipStates($('musicArtistChips'));
+ if(genreObj){
+  $('musicSearchScope').textContent=query
+   ?`Spezielle Suche für: ${genreObj.title} · „${query}“ (Volle Länge)`
+   :`Spezielle Suche für: ${genreObj.title} · Volle Originallänge`;
+ }
+ const statusEl=$('musicStatus');
+ const listEl=$('musicTrackList');
+ listEl.textContent='';
+ statusEl.style.display='block';
+ statusEl.textContent='Lieder in voller Länge werden geladen …';
+
+ const genreParam=genreObj?`&genre=${encodeURIComponent(genreObj.id)}`:'';
+ const qParam=query?`q=${encodeURIComponent(query)}`:'q=';
+ $('musicResultsTitle').textContent=query
+  ?(genreObj?`${genreObj.title}: „${query}“`:`Suchergebnisse für „${query}“`)
+  :(genreObj?`${genreObj.title} · Volle Titel`:'Musik');
+
+ try{
+  const res=await fetch(`/api/music-search?${qParam}${genreParam}`);
+  const data=await res.json();
+  const tracks=Array.isArray(data.tracks)?data.tracks:[];
+  if(!tracks.length){
+   statusEl.textContent='Keine passenden Treffer gefunden – probiere einen anderen Namen oder Liedtitel oben.';
+   return;
+  }
+  statusEl.style.display='none';
+  renderMusicTracksList(tracks);
+ }catch{
+  statusEl.textContent='Musik-Suche gerade nicht erreichbar. Du kannst unten jederzeit die Studio-Dauerklänge abspielen.';
+ }
+}
+
+function openMusicGenre(genre){
+ activeGenre=genre;
+ playlistModeActive=false;
+ selectedArtistFilter='';
+ $('musicSearch').value='';
+ $('musicSearch').placeholder=genre.placeholder;
+ $('musicSearchScope').textContent=`Spezielle Suche für: ${genre.title} · Volle Originallänge`;
+ const chips=$('musicArtistChips');
+ chips.textContent='';
+ genre.artists.forEach((artist,idx)=>{
+  const chip=document.createElement('button');
+  chip.type='button';
+  chip.className='chipbtn'+(idx===0?' active':'');
+  chip.dataset.artist=idx===0?'':artist;
+  chip.textContent=artist;
+  chip.addEventListener('click',()=>{
+   selectedArtistFilter=idx===0?'':artist;
+   if(playlistModeActive){
+    openGenrePlaylistsView(genre,null,selectedArtistFilter);
+   }else{
+    syncGenreChipStates(chips);
+    loadMusicResults(selectedArtistFilter,genre);
+   }
+  });
+  chips.appendChild(chip);
+ });
+ const plChip=document.createElement('button');
+ plChip.type='button';
+ plChip.className='chipbtn playlist-chip';
+ plChip.textContent='♫ Playlisten';
+ plChip.title='Mit einem Künstler kombinierbar (z. B. Avril Lavigne + Playlisten)';
+ plChip.setAttribute('aria-pressed','false');
+ plChip.addEventListener('click',()=>{
+  if(playlistModeActive){
+   playlistModeActive=false;
+   syncGenreChipStates(chips);
+   loadMusicResults(selectedArtistFilter,genre);
+  }else{
+   openGenrePlaylistsView(genre,null,selectedArtistFilter);
+  }
+ });
+ chips.appendChild(plChip);
+ loadMusicResults('',genre);
+}
+
+function renderMusicGenres(){
+ const grid=$('musicGenreGrid');
+ grid.textContent='';
+ for(const g of MUSIC_GENRES){
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='genrebtn';
+  const ic=document.createElement('span');ic.className='genreicon';ic.textContent=g.icon;
+  const ti=document.createElement('span');ti.className='genretitle';ti.textContent=g.title;
+  const de=document.createElement('span');de.className='genresub';de.textContent=g.desc;
+  btn.appendChild(ic);btn.appendChild(ti);btn.appendChild(de);
+  btn.addEventListener('click',()=>openMusicGenre(g));
+  grid.appendChild(btn);
+ }
+}
+function renderAmbientTracks(){
+ const grid=$('musicGrid');
+ grid.textContent='';
+ for(const track of AMBIENT_TRACKS){
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='trackbtn';
+  btn.dataset.track=track.id;
+  const t=document.createElement('span');t.className='tracktitle';t.textContent=track.title;
+  const d=document.createElement('span');d.className='tracksub';d.textContent=track.desc;
+  btn.appendChild(t);btn.appendChild(d);
+  btn.addEventListener('click',()=>startAmbient(track.id));
+  grid.appendChild(btn);
+ }
+}
+
+renderMusicGenres();
+renderAmbientTracks();
+showGenreOverview();
+updateMusicPlayerUi();
+
+function openMusicModal(){
+ initYouTubeApi();
+ $('audiobookModal').style.display='none';
+ $('musicModal').style.display='flex';
+ syncDockVisibility();
+}
+function closeMusicModal(){
+ $('musicModal').style.display='none';
+ syncDockVisibility();
+}
+$('musicBtn').addEventListener('click',openMusicModal);
+$('musicOpenMenu').addEventListener('click',openMusicModal);
+$('closeMusic').addEventListener('click',closeMusicModal);
+$('musicModal').addEventListener('click',e=>{if(e.target===$('musicModal'))closeMusicModal();});
+$('musicBackGenres').addEventListener('click',showGenreOverview);
+$('musicSearchForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const q=$('musicSearch').value.trim();
+ if(!q){if(activeGenre)openMusicGenre(activeGenre);else showGenreOverview();return;}
+ if(!activeGenre){$('musicArtistChips').textContent='';loadMusicResults(q,null);return;}
+ selectedArtistFilter=q;
+ if(playlistModeActive){
+  openGenrePlaylistsView(activeGenre,null,q);
+ }else{
+  loadMusicResults(q,activeGenre);
+ }
+});
+$('musicToggle').addEventListener('click',()=>{
+ if(playerMode==='song'&&musicQueue[currentSongIndex]){
+  if(ytReady&&ytPlayer){
+   if(ytState===1||ytState===3){ytPlayer.pauseVideo();ytState=2;}
+   else{ytPlayer.playVideo();ytState=1;}
+  }
+  updateMusicPlayerUi();
+ }else if(playerMode==='ambient'){
+  if(ambientPlaying)stopAmbient();
+  else startAmbient(activeAmbientId);
+ }else if(musicQueue.length){
+  playSongAt(0);
+ }else{
+  startAmbient(activeAmbientId);
+ }
+});
+$('musicPrev').addEventListener('click',()=>{if(musicQueue.length)playSongAt(currentSongIndex-1);});
+$('musicNext').addEventListener('click',()=>{if(musicQueue.length)playSongAt(currentSongIndex+1);});
+$('musicRepeat').addEventListener('click',()=>{repeatSong=!repeatSong;updateMusicPlayerUi();});
+$('musicStopDock').addEventListener('click',()=>{
+ stopAmbient(false);
+ stopProgressLoop();
+ if(ytReady&&ytPlayer?.stopVideo){try{ytPlayer.stopVideo();}catch{}}
+ playerMode='none';
+ ytState=-1;
+ closeMusicModal();
+ updateMusicPlayerUi();
+});
+$('musicSeek').addEventListener('input',()=>{seeking=true;});
+$('musicSeek').addEventListener('change',e=>{
+ seeking=false;
+ if(playerMode==='song'&&ytReady&&ytPlayer?.seekTo){
+  ytPlayer.seekTo(+e.target.value,true);
+ }
+});
+$('musicVol').addEventListener('input',e=>{
+ const v=+e.target.value;
+ $('musicVolOut').textContent=v+' %';
+ if(ytReady&&ytPlayer?.setVolume)ytPlayer.setVolume(v);
+ if(masterGain&&audioCtx)masterGain.gain.setTargetAtTime((v/100)*0.45,audioCtx.currentTime,0.05);
+});
+
+// Oder Hörspiele? (950 Exemplare: Harry Potter, Kult-Hörspiele, Märchen, Fantasy & Podcasts + Universalsuche)
+let abCatalogItems=[];
+let abCatalogShown=0;
+const AB_PAGE_SIZE=36;
+
+function openAudiobookModal(){
+ initYouTubeApi();
+ $('audiobookModal').style.display='flex';
+ $('musicModal').style.display='none';
+ syncDockVisibility();
+}
+function closeAudiobookModal(){
+ $('audiobookModal').style.display='none';
+ syncDockVisibility();
+}
+function showAudiobookCategories(){
+ $('abCategoryView').style.display='block';
+ $('abResultsView').style.display='none';
+ $('abBackCategories').style.display='none';
+ $('abSearch').value='';
+ $('abSearchScope').textContent=`${ALL_AUDIOBOOKS.length} Hörspiele, Hörbücher & Podcasts · Alle durchsuchbar`;
+}
+function renderAudiobookCategories(){
+ const grid=$('abCategoryGrid');
+ grid.textContent='';
+ for(const cat of AUDIOBOOK_CATEGORIES){
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='ab-catbtn';
+  const ic=document.createElement('span');ic.className='genreicon';ic.textContent=cat.icon;
+  const ti=document.createElement('span');ti.className='genretitle';ti.textContent=cat.name;
+  const sub=document.createElement('span');sub.className='genresub';sub.textContent=cat.subtitle;
+  const cnt=document.createElement('span');cnt.className='catcount';cnt.textContent=`${cat.count} Exemplare`;
+  btn.appendChild(ic);btn.appendChild(ti);btn.appendChild(sub);btn.appendChild(cnt);
+  btn.addEventListener('click',()=>openAudiobookCategory(cat));
+  grid.appendChild(btn);
+ }
+}
+function appendAudiobookCatalogChunk(){
+ const listEl=$('abCatalogList');
+ const moreBtn=$('abLoadMoreBtn');
+ const slice=abCatalogItems.slice(abCatalogShown,abCatalogShown+AB_PAGE_SIZE);
+ for(const item of slice){
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='ab-item';
+  const t=document.createElement('div');t.className='ab-item-title';t.textContent=item.title;
+  const s=document.createElement('div');s.className='ab-item-sub';s.textContent=item.subtitle;
+  const k=document.createElement('span');k.className='ab-kind';k.textContent=item.kind;
+  btn.appendChild(t);btn.appendChild(s);btn.appendChild(k);
+  btn.addEventListener('click',()=>{
+   $('abSearch').value=item.title;
+   $('abResultsTitle').textContent=item.title;
+   $('abSearchScope').textContent=`Suche & Wiedergabe: ${item.title}`;
+   loadPlayableAudiobooks(item.query,true);
+  });
+  listEl.appendChild(btn);
+ }
+ abCatalogShown+=slice.length;
+ if(abCatalogShown<abCatalogItems.length){
+  moreBtn.style.display='block';
+  moreBtn.textContent=`Weitere Exemplare laden (${abCatalogShown} von ${abCatalogItems.length})`;
+ }else{
+  moreBtn.style.display='none';
+ }
+}
+function renderAudiobookCatalog(items,headingText){
+ abCatalogItems=items;
+ abCatalogShown=0;
+ $('abCatalogTitle').textContent=`${headingText} (${items.length} ${items.length===1?'Exemplar':'Exemplare'})`;
+ $('abCatalogList').textContent='';
+ if(!items.length){
+  $('abLoadMoreBtn').style.display='none';
+  const empty=document.createElement('div');
+  empty.className='libempty';
+  empty.style.gridColumn='1 / -1';
+  empty.textContent='Kein direkter Katalog-Treffer – die Online-Suche oben findet trotzdem passende Hörspiele & Podcasts.';
+  $('abCatalogList').appendChild(empty);
+  return;
+ }
+ appendAudiobookCatalogChunk();
+}
+function renderPlayableAudiobookList(tracks){
+ const listEl=$('abPlayableList');
+ listEl.textContent='';
+ tracks.forEach((track,idx)=>{
+  const row=document.createElement('div');
+  row.className='songrow';
+  const mainBtn=document.createElement('button');
+  mainBtn.type='button';
+  mainBtn.className='songmain';
+  const img=document.createElement('img');
+  img.className='songcover';
+  img.loading='lazy';
+  img.referrerPolicy='no-referrer';
+  img.alt=track.title;
+  img.src=track.coverUrl?`/api/image-proxy?url=${encodeURIComponent(track.coverUrl)}`:'';
+  const meta=document.createElement('div');
+  meta.className='songmeta';
+  const t=document.createElement('div');t.className='songtitle';t.textContent=track.title;
+  const a=document.createElement('div');a.className='songartist';a.textContent=track.artist;
+  meta.appendChild(t);meta.appendChild(a);
+  const right=document.createElement('div');
+  right.className='songright';
+  const dur=document.createElement('span');dur.className='songdur';dur.textContent=track.duration||'Volle Länge';
+  const play=document.createElement('span');play.className='songplay';play.textContent='▶ Anhören';
+  right.appendChild(dur);right.appendChild(play);
+  mainBtn.appendChild(img);mainBtn.appendChild(meta);mainBtn.appendChild(right);
+  mainBtn.addEventListener('click',()=>{
+   musicQueue=tracks;
+   playSongAt(idx);
+  });
+  row.appendChild(mainBtn);
+  listEl.appendChild(row);
+ });
+ updateMusicPlayerUi();
+}
+async function loadPlayableAudiobooks(query,autoPlayFirst=false){
+ const statusEl=$('abPlayStatus');
+ const listEl=$('abPlayableList');
+ listEl.textContent='';
+ statusEl.style.display='block';
+ statusEl.textContent='Hörspiele & Podcasts in voller Länge werden geladen …';
+ try{
+  const res=await fetch(`/api/audiobook-search?q=${encodeURIComponent(query)}`);
+  const data=await res.json();
+  const tracks=Array.isArray(data.tracks)?data.tracks:[];
+  if(!tracks.length){
+   statusEl.textContent='Gerade keine direkt abspielbare Folge gefunden – probiere einen anderen Suchbegriff oben.';
+   return;
+  }
+  statusEl.style.display='none';
+  renderPlayableAudiobookList(tracks);
+  if(autoPlayFirst){
+   musicQueue=tracks;
+   playSongAt(0);
+  }
+ }catch{
+  statusEl.textContent='Hörspiel-Suche gerade nicht erreichbar. Du kannst aber jederzeit in allen 950 Katalog-Einträgen stöbern.';
+ }
+}
+function openAudiobookCategory(cat){
+ $('abCategoryView').style.display='none';
+ $('abResultsView').style.display='block';
+ $('abBackCategories').style.display='inline-flex';
+ $('abResultsTitle').textContent=`${cat.icon} ${cat.name}`;
+ $('abSearchScope').textContent=`${cat.count} Exemplare · ${cat.subtitle}`;
+ const items=ALL_AUDIOBOOKS.filter(x=>x.categoryId===cat.id);
+ renderAudiobookCatalog(items,cat.name);
+ loadPlayableAudiobooks(cat.searchQuery,false);
+}
+function runAudiobookSearch(rawQuery){
+ const q=rawQuery.trim();
+ if(!q){showAudiobookCategories();return;}
+ $('abCategoryView').style.display='none';
+ $('abResultsView').style.display='block';
+ $('abBackCategories').style.display='inline-flex';
+ $('abResultsTitle').textContent=`Suche: „${q}“`;
+ $('abSearchScope').textContent=`Universalsuche in allen ${ALL_AUDIOBOOKS.length} Hörspielen, Harry Potter & Podcasts`;
+ const matches=searchLocalAudiobooks(q,200);
+ renderAudiobookCatalog(matches,`Passende Katalog-Einträge`);
+ loadPlayableAudiobooks(q,false);
+}
+
+renderAudiobookCategories();
+$('abSubtitle').textContent=`${ALL_AUDIOBOOKS.length} Exemplare · Harry Potter (alle 7 Teile, gelesen von Rufus Beck), Hörspiele & Podcasts`;
+$('audiobookBtn').addEventListener('click',openAudiobookModal);
+$('closeAudiobooks').addEventListener('click',closeAudiobookModal);
+$('audiobookModal').addEventListener('click',e=>{if(e.target===$('audiobookModal'))closeAudiobookModal();});
+$('abBackCategories').addEventListener('click',showAudiobookCategories);
+$('abLoadMoreBtn').addEventListener('click',appendAudiobookCatalogChunk);
+$('abSearchForm').addEventListener('submit',e=>{e.preventDefault();runAudiobookSearch($('abSearch').value);});
+
+const APP_VERSION='2.5.0';
+const APP_UPDATED='18.12.2026';
+async function verifyOnlineVersion(){
+ const badge=$('appVersionBadge'),foot=$('appVersionFoot');
+ if(badge)badge.textContent=`v${APP_VERSION}`;
+ if(foot)foot.textContent=`TRACE Studio · Version ${APP_VERSION} · Stand: ${APP_UPDATED}`;
+ try{
+  const res=await fetch('/api/version',{cache:'no-store'});
+  if(!res.ok)return;
+  const data=await res.json();
+  if(data?.version&&data.version!==APP_VERSION){
+   if(badge){
+    badge.textContent=`Neu: v${data.version} ↻`;
+    badge.classList.add('outdated');
+    badge.title='Tippen zum Neuladen auf die neueste Version';
+    badge.onclick=()=>location.reload();
+   }
+   if(foot)foot.textContent=`TRACE Studio · Deine Ansicht: v${APP_VERSION} · Online: v${data.version} – bitte neu laden.`;
+  }
+ }catch{}
+}
+verifyOnlineVersion();
+
+window.addEventListener('pagehide',()=>{stopAmbient(false);stopProgressLoop();if(ytReady&&ytPlayer?.pauseVideo){try{ytPlayer.pauseVideo();}catch{}}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}});
 if('serviceWorker'in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 paint();
 </script>
