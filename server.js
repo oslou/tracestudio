@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.5.1';
 const APP_UPDATED = '18.12.2026';
 
 const app = express();
@@ -189,10 +189,10 @@ app.get('/api/search', async (req, res) => {
 });
 
 const STATIC_CATEGORY_THUMBS = {
-  haeuser: ['/src/assets/images/cat_haeuser_manga_1797516376591.jpg'],
-  natur: ['/src/assets/images/cat_natur_manga_1797516376380.jpg'],
-  'suesse-tiere': ['/src/assets/images/cat_suesse_tiere_manga_1797516376688.jpg'],
-  lernen: ['/src/assets/images/cat_lernen_manga_1797516377088.jpg']
+  haeuser: ['./src/assets/images/cat_haeuser_manga_1797516376591.jpg'],
+  natur: ['./src/assets/images/cat_natur_manga_1797516376380.jpg'],
+  'suesse-tiere': ['./src/assets/images/cat_suesse_tiere_manga_1797516376688.jpg'],
+  lernen: ['./src/assets/images/cat_lernen_manga_1797516377088.jpg']
 };
 
 const CATEGORY_THUMB_CONFIG = {

@@ -186,7 +186,7 @@ input[type=range]{width:100%;accent-color:#c084fc}
 <body>
 <header class="top">
  <div class="brand"><span class="mark">T</span><span>TRACE <span style="font-weight:400;color:#d8b4fe">/ STUDIO</span></span></div>
- <div class="topright"><span class="verbadge" id="appVersionBadge" title="Aktuelle Online-Version">v2.5.0</span><span class="badge">PRIVAT · OHNE WERBUNG</span><button id="help" type="button">Einführung</button></div>
+ <div class="topright"><span class="verbadge" id="appVersionBadge" title="Aktuelle Online-Version">v2.5.1</span><span class="badge">PRIVAT · OHNE WERBUNG</span><button id="help" type="button">Einführung</button></div>
 </header>
 <main>
  <div class="introline">
@@ -232,7 +232,7 @@ input[type=range]{width:100%;accent-color:#c084fc}
    </section>
   </aside>
  </div>
- <footer class="appfoot" id="appVersionFoot">TRACE Studio · Version 2.5.0 · Stand: 18.12.2026</footer>
+ <footer class="appfoot" id="appVersionFoot">TRACE Studio · Version 2.5.1 · Stand: 18.12.2026</footer>
 </main>
 
 <div id="tour" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
@@ -494,10 +494,10 @@ function createTemplateCard(title,thumbUrl,subtitleText,stageUrl=thumbUrl,stageF
  return btn;
 }
 const FEATURED_CAT_ART={
- haeuser:{title:'Japanischer Manga-Tempel & Bonsai',url:'/src/assets/images/cat_haeuser_manga_1797516376591.jpg'},
- natur:{title:'Sakura-Kirschblüten & Bonsai (Manga-Stil)',url:'/src/assets/images/cat_natur_manga_1797516376380.jpg'},
- 'suesse-tiere':{title:'Kawaii Manga-Kätzchen & Welpe',url:'/src/assets/images/cat_suesse_tiere_manga_1797516376688.jpg'},
- lernen:{title:'Manga-Kopf & Augen Zeichen-Vorlage',url:'/src/assets/images/cat_lernen_manga_1797516377088.jpg'}
+ haeuser:{title:'Japanischer Manga-Tempel & Bonsai',url:'./src/assets/images/cat_haeuser_manga_1797516376591.jpg'},
+ natur:{title:'Sakura-Kirschblüten & Bonsai (Manga-Stil)',url:'./src/assets/images/cat_natur_manga_1797516376380.jpg'},
+ 'suesse-tiere':{title:'Kawaii Manga-Kätzchen & Welpe',url:'./src/assets/images/cat_suesse_tiere_manga_1797516376688.jpg'},
+ lernen:{title:'Manga-Kopf & Augen Zeichen-Vorlage',url:'./src/assets/images/cat_lernen_manga_1797516377088.jpg'}
 };
 const categoryThumbBoxes=new Map();
 let categoryThumbsLoaded=false;
@@ -549,7 +549,9 @@ function renderCategoryGrid(){
   thumb.className='catthumb';
   const img=document.createElement('img');
   img.alt=cat.name;
-  img.src=svgToDataUrl(cat.iconSvg);
+  const feat=FEATURED_CAT_ART[cat.id];
+  img.src=feat?feat.url:svgToDataUrl(cat.iconSvg);
+  if(feat)img.onerror=()=>{img.src=svgToDataUrl(cat.iconSvg);};
   thumb.appendChild(img);
   categoryThumbBoxes.set(cat.id,thumb);
   const title=document.createElement('div');
@@ -656,9 +658,14 @@ function openCategory(cat){
     rawBatchCount=list.length;
    }else{
     const res=await fetch(`/api/search?q=${encodeURIComponent(activeQuery)}&mode=drawing&offset=${realOffset}`);
+    if(!res.ok)throw new Error(`HTTP ${res.status}`);
     const data=await res.json();
     list=Array.isArray(data.results)?data.results:[];
     rawBatchCount=list.length;
+   }
+   if(!append&&FEATURED_CAT_ART[cat.id]){
+    const feat=FEATURED_CAT_ART[cat.id];
+    realGrid.appendChild(createTemplateCard(feat.title,feat.url,'TRACE Manga-Studio',feat.url,feat.url));
    }
    if(!append&&!list.length){
     realStatus.textContent='Gerade keine Online-Vorlagen gefunden – unten findest du die Offline Studio-Konturen.';
@@ -666,10 +673,6 @@ function openCategory(cat){
     return;
    }
    realStatus.style.display='none';
-   if(!append&&FEATURED_CAT_ART[cat.id]){
-    const feat=FEATURED_CAT_ART[cat.id];
-    realGrid.appendChild(createTemplateCard(feat.title,feat.url,'TRACE Manga-Studio',feat.url,feat.url));
-   }
    for(const item of list){
     const fullProxy=`/api/image-proxy?url=${encodeURIComponent(item.imageUrl)}`;
     const thumbProxy=`/api/image-proxy?url=${encodeURIComponent(item.thumbUrl||item.imageUrl)}`;
@@ -684,6 +687,10 @@ function openCategory(cat){
     moreRealBtn.remove();
    }
   }catch{
+   if(!append&&FEATURED_CAT_ART[cat.id]&&!realGrid.children.length){
+    const feat=FEATURED_CAT_ART[cat.id];
+    realGrid.appendChild(createTemplateCard(feat.title,feat.url,'TRACE Manga-Studio',feat.url,feat.url));
+   }
    realStatus.style.display='block';
    realStatus.textContent='Online-Vorlagen gerade nicht erreichbar – unten findest du die Offline Studio-Konturen.';
    moreRealBtn.remove();
@@ -817,7 +824,7 @@ $('backToCategories').addEventListener('click',()=>{$('librarySearch').value='';
 $('librarySearchForm').addEventListener('submit',e=>{e.preventDefault();runIntegratedSearch($('librarySearch').value);});
 
 const tourSteps=[
- ['✳','Willkommen im TRACE Studio (v2.5.0)','Im blau-lila Zeichenstudio legst du eigene Bilder oder fertige Manga- und Zeichenvorlagen über dein Live-Kamerabild, um sie entspannt auf Papier nachzuzeichnen – inklusive Musik & Hörspielen in voller Länge.'],
+ ['✳','Willkommen im TRACE Studio (v2.5.1)','Im blau-lila Zeichenstudio legst du eigene Bilder oder fertige Manga- und Zeichenvorlagen über dein Live-Kamerabild, um sie entspannt auf Papier nachzuzeichnen – inklusive Musik & Hörspielen in voller Länge.'],
  ['▧','1. Vorlage wählen & suchen','Tippe auf „Vorlage wählen“ für eigene Fotos, nutze die Manga-Beispiele oder öffne „Unsere Vorlagen“ mit 9 Kategorien, 1.000 integrierten Studio-Motiven und direkter Web-Suche nach echten Zeichenvorlagen.'],
  ['◉','2. Kamera starten & wechseln','Tippe auf „Kamera starten“ und erlaube den Kamerazugriff. Über „Kamera wechseln“ schaltest du zwischen Rück- und Frontkamera um (auf iPhone und iPad über HTTPS).'],
  ['◌','3. Vorlage ausrichten','Passe Deckkraft, Größe, Drehung und Bildhelligkeit an. Mit „Waagerecht“ und „Senkrecht“ schiebst du das Motiv genau über dein Papier; „Einpassen“ und „Zurücksetzen“ helfen bei Korrekturen.'],
@@ -1764,7 +1771,7 @@ $('abBackCategories').addEventListener('click',showAudiobookCategories);
 $('abLoadMoreBtn').addEventListener('click',appendAudiobookCatalogChunk);
 $('abSearchForm').addEventListener('submit',e=>{e.preventDefault();runAudiobookSearch($('abSearch').value);});
 
-const APP_VERSION='2.5.0';
+const APP_VERSION='2.5.1';
 const APP_UPDATED='18.12.2026';
 async function verifyOnlineVersion(){
  const badge=$('appVersionBadge'),foot=$('appVersionFoot');
