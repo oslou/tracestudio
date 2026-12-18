@@ -251,6 +251,252 @@ app.get('/api/category-thumbs', async (_req, res) => {
   res.json({ thumbs });
 });
 
+const MUSIC_GENRE_MAP = {
+  rock: {
+    label: 'Rockmusik',
+    tag: 'rock song',
+    pattern: /rock|metal|punk|alternative|grunge|indie|linkin park|queen|ac\/dc|rammstein|nirvana|metallica|avril lavigne/i,
+    seeds: ['Linkin Park official audio', 'Queen greatest hits song', 'AC/DC official audio', 'Rammstein official video', 'Nirvana official audio']
+  },
+  pop: {
+    label: 'Pop & Charts',
+    tag: 'pop official song',
+    pattern: /pop|charts|taylor swift|billie eilish|dua lipa|ed sheeran|weeknd|bruno mars|harry styles/i,
+    seeds: ['Taylor Swift official music song', 'Billie Eilish official audio', 'Dua Lipa official music', 'Ed Sheeran official audio', 'The Weeknd official audio']
+  },
+  hiphop: {
+    label: 'Hip-Hop & Rap',
+    tag: 'hip hop rap song',
+    pattern: /hip-hop|hip hop|rap|apache|eminem|cro|kendrick|sido|drake/i,
+    seeds: ['Apache 207 official video', 'Eminem official audio', 'CRO official music', 'Kendrick Lamar official audio', 'Sido official video']
+  },
+  anime: {
+    label: 'Anime & Manga OST',
+    tag: 'anime ost theme',
+    pattern: /anime|manga|ost|opening|theme|dragon ball|naruto|one piece|demon slayer|ghibli|hisaishi/i,
+    seeds: ['Dragon Ball Z opening theme full', 'Naruto Shippuden opening theme full', 'One Piece opening theme full', 'Demon Slayer opening theme full', 'Joe Hisaishi Studio Ghibli music']
+  },
+  lofi: {
+    label: 'Lo-Fi & Chill',
+    tag: 'lofi chill beats',
+    pattern: /lofi|lo-fi|chill|beats|nujabes|chillhop|kupla|jinsang|study|relax/i,
+    seeds: ['Lofi Girl chill beats', 'Nujabes lofi hip hop full', 'Chillhop music lofi beats', 'Kupla lofi chill', 'Jinsang lofi beats']
+  },
+  klassik: {
+    label: 'Klassik & Klavier',
+    tag: 'classical piano',
+    pattern: /classic|klassik|piano|klavier|einaudi|yiruma|zimmer|mozart|beethoven|sonata/i,
+    seeds: ['Ludovico Einaudi piano full', 'Yiruma river flows in you', 'Hans Zimmer soundtrack full', 'Mozart classical piano full', 'Beethoven moonlight sonata full']
+  },
+  deutsch: {
+    label: 'Deutschpop & Schlager',
+    tag: 'deutsch musik',
+    pattern: /deutsch|schlager|ayliva|forster|helene|grönemeyer|lea|silbermond/i,
+    seeds: ['AYLIVA official video', 'Mark Forster official video', 'Helene Fischer official', 'Herbert Grönemeyer official', 'LEA official video']
+  },
+  elektro: {
+    label: 'Elektro & Dance',
+    tag: 'electronic dance music',
+    pattern: /dance|electronic|elektro|house|edm|avicii|guetta|daft punk|calvin harris|robin schulz|gigi d'agostino|dagostino/i,
+    seeds: ['Avicii official video', 'David Guetta official audio', 'Daft Punk official audio', 'Calvin Harris official video', 'Robin Schulz official video']
+  }
+};
+
+function parseDurationToSeconds(text) {
+  if (!text || /live/i.test(text)) return 0;
+  const parts = String(text).trim().split(':').map(Number);
+  if (parts.some(n => Number.isNaN(n))) return 0;
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  return parts[0] || 0;
+}
+
+function cleanChannelName(raw) {
+  return (raw || 'YouTube Music')
+    .replace(/\s*-\s*Topic$/i, '')
+    .replace(/\s*VEVO$/i, '')
+    .trim()
+    .slice(0, 80);
+}
+
+const NON_MUSIC_NOISE = /\b(reaction|interview|unboxing|podcast|news|trailer|gameplay|walkthrough|review|drama|gossip|tiktok\s*compilation|shorts)\b/i;
+const MUSIC_SIGNALS = /\b(official|audio|music|song|lyrics|theme|ost|remix|live|concert|lofi|lo-fi|beats|piano|chill|album|full|mix|radio)\b/i;
+
+async function searchYouTubeMusic(query, limit = 16) {
+  try {
+    const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Accept-Language': 'de-DE,de;q=0.9,en;q=0.8'
+      },
+      signal: AbortSignal.timeout(7000)
+    });
+    if (!res.ok) return [];
+    const html = await res.text();
+    const match = html.match(/var ytInitialData = (\{.*?\});<\/script>/);
+    if (!match?.[1]) return [];
+    const data = JSON.parse(match[1]);
+    const contents = data?.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer?.contents || [];
+    const out = [];
+    for (const sec of contents) {
+      for (const item of sec?.itemSectionRenderer?.contents || []) {
+        const v = item.videoRenderer;
+        if (!v?.videoId) continue;
+        const navUrl = v.navigationEndpoint?.commandMetadata?.webCommandMetadata?.url || '';
+        if (navUrl.includes('/shorts/')) continue;
+        const title = (v.title?.runs?.map(r => r.text).join('') || '').trim();
+        const channelRaw = v.ownerText?.runs?.map(r => r.text).join('') || '';
+        if (!title) continue;
+        if (NON_MUSIC_NOISE.test(title) && !MUSIC_SIGNALS.test(title)) continue;
+        const lengthText = (v.lengthText?.simpleText || '').trim();
+        const durationSec = parseDurationToSeconds(lengthText);
+        if (lengthText && durationSec > 0 && durationSec < 45) continue;
+        out.push({
+          id: `yt-${v.videoId}`,
+          videoId: v.videoId,
+          title: title.slice(0, 130),
+          artist: cleanChannelName(channelRaw),
+          duration: lengthText || 'LIVE',
+          durationSec,
+          coverUrl: `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`,
+          source: 'Volle Länge'
+        });
+        if (out.length >= limit) return out;
+      }
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+async function filterEmbeddableTracks(tracks, maxKeep = 28) {
+  const candidates = tracks.slice(0, Math.min(tracks.length, 36));
+  const checked = await Promise.all(
+    candidates.map(async track => {
+      try {
+        const res = await fetch(
+          `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${track.videoId}`)}&format=json`,
+          { signal: AbortSignal.timeout(2600) }
+        );
+        return res.ok ? track : null;
+      } catch {
+        return null;
+      }
+    })
+  );
+  const verified = checked.filter(Boolean);
+  return (verified.length ? verified : candidates).slice(0, maxKeep);
+}
+
+function dedupeMusicTracks(list) {
+  const seenIds = new Set();
+  const seenTitles = new Set();
+  const out = [];
+  for (const t of list) {
+    if (!t?.videoId || seenIds.has(t.videoId)) continue;
+    const normTitle = t.title.toLowerCase().replace(/[\(\[\{].*?[\)\]\}]/g, '').replace(/[^a-z0-9äöüß]+/g, ' ').trim();
+    if (normTitle && seenTitles.has(normTitle)) continue;
+    seenIds.add(t.videoId);
+    if (normTitle) seenTitles.add(normTitle);
+    out.push(t);
+  }
+  return out;
+}
+
+app.get('/api/music-search', async (req, res) => {
+  const rawQuery = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+  const genreId = typeof req.query.genre === 'string' ? req.query.genre.trim() : '';
+  const genreCfg = MUSIC_GENRE_MAP[genreId] || null;
+
+  if (rawQuery.length > 120) {
+    return res.status(400).json({ error: 'Suchbegriff zu lang.', tracks: [] });
+  }
+  if (!rawQuery && !genreCfg) {
+    return res.status(400).json({ error: 'Bitte Suchbegriff oder Musikrichtung wählen.', tracks: [] });
+  }
+
+  try {
+    let rawList = [];
+    if (!rawQuery && genreCfg) {
+      const batches = await Promise.all(genreCfg.seeds.map(seed => searchYouTubeMusic(seed, 6)));
+      const maxLen = Math.max(...batches.map(b => b.length), 0);
+      for (let i = 0; i < maxLen; i++) {
+        for (const b of batches) {
+          if (b[i]) rawList.push(b[i]);
+        }
+      }
+      rawList = dedupeMusicTracks(rawList);
+    } else {
+      const isPlaylistQuery = /\b(playlist|mix|compilation|greatest\s*hits)\b/i.test(rawQuery);
+      const hasMusicHint = /\b(song|lied|music|musik|audio|lyrics|ost|album|beats|lofi|piano|live|remix|playlist|mix|compilation)\b/i.test(rawQuery);
+      const primaryQuery = hasMusicHint ? rawQuery : `${rawQuery} ${genreCfg ? genreCfg.tag : 'official audio song'}`;
+      const secondaryQuery = isPlaylistQuery
+        ? `${rawQuery.replace(/\b(playlist|mix|full)\b/gi, ' ').replace(/\s+/g, ' ').trim()} greatest hits best songs playlist`
+        : `${rawQuery} lyrics audio`;
+      const [primary, exact] = await Promise.all([
+        searchYouTubeMusic(primaryQuery, 20),
+        searchYouTubeMusic(secondaryQuery, 14)
+      ]);
+      rawList = dedupeMusicTracks([...primary, ...exact]);
+      if (genreCfg) {
+        const qLower = rawQuery.toLowerCase();
+        rawList.sort((a, b) => {
+          const textA = `${a.title} ${a.artist}`.toLowerCase();
+          const textB = `${b.title} ${b.artist}`.toLowerCase();
+          const aExact = textA.includes(qLower) ? 2 : 0;
+          const bExact = textB.includes(qLower) ? 2 : 0;
+          const aGenre = genreCfg.pattern.test(textA) ? 1 : 0;
+          const bGenre = genreCfg.pattern.test(textB) ? 1 : 0;
+          return (bExact + bGenre) - (aExact + aGenre);
+        });
+      }
+    }
+    const tracks = await filterEmbeddableTracks(rawList, 28);
+    res.json({ query: rawQuery, genre: genreId, tracks });
+  } catch {
+    res.status(502).json({ error: 'Musik-Suche vorübergehend nicht erreichbar.', tracks: [] });
+  }
+});
+
+app.get('/api/audiobook-search', async (req, res) => {
+  const rawQuery = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+  if (!rawQuery || rawQuery.length > 140) {
+    return res.status(400).json({ error: 'Bitte gib einen gültigen Suchbegriff ein.', tracks: [] });
+  }
+  try {
+    const hasHint = /\b(hörspiel|hörbuch|podcast|audiobook|folge|komplett|teil|chapter|kapitel)\b/i.test(rawQuery);
+    const primaryQuery = hasHint ? rawQuery : `${rawQuery} hörspiel hörbuch podcast deutsch`;
+    const secondaryQuery = /\bpodcast\b/i.test(rawQuery)
+      ? `${rawQuery} ganze folge deutsch`
+      : `${rawQuery} hörspiel komplett deutsch`;
+    const [primary, secondary] = await Promise.all([
+      searchYouTubeMusic(primaryQuery, 20),
+      searchYouTubeMusic(secondaryQuery, 12)
+    ]);
+    const combined = dedupeMusicTracks([...primary, ...secondary]);
+    if (/\b(rufus\s*beck|komplett|ganz|voll|unabridged)\b/i.test(rawQuery)) {
+      combined.sort((a, b) => {
+        const score = t => {
+          const txt = `${t.title} ${t.artist}`.toLowerCase();
+          let s = 0;
+          if (/rufus\s*beck/.test(txt)) s += 4;
+          if (/(komplett|ganz|voll|alle\s*teile|full)/.test(txt)) s += 2;
+          if (t.durationSec >= 3600) s += 3;
+          else if (t.durationSec >= 1800) s += 1;
+          return s;
+        };
+        return score(b) - score(a);
+      });
+    }
+    const tracks = await filterEmbeddableTracks(combined, 26);
+    res.json({ query: rawQuery, tracks });
+  } catch {
+    res.status(502).json({ error: 'Hörspiel-Suche vorübergehend nicht erreichbar.', tracks: [] });
+  }
+});
+
 app.get('/api/image-proxy', async (req, res) => {
   const rawUrl = typeof req.query.url === 'string' ? req.query.url : '';
   if (!rawUrl || rawUrl.length > 1500) {
@@ -316,6 +562,10 @@ app.get('/sw.js', (_req, res) => {
 
 app.get('/templates.js', (_req, res) => {
   res.type('application/javascript').sendFile(path.join(__dirname, 'templates.js'));
+});
+
+app.get('/audiobooks.js', (_req, res) => {
+  res.type('application/javascript').sendFile(path.join(__dirname, 'audiobooks.js'));
 });
 
 app.get(['/', '/index.html'], (_req, res) => {
